@@ -1,29 +1,27 @@
 ﻿using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
+using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace ShamanSurvivor.Runtime
 {
-    using Unity.Collections;
-    using Unity.Entities;
-    using Unity.Jobs;
-    using Unity.Mathematics;
-    using Unity.Transforms;
-
     [UpdateInGroup(typeof(GameCombatSystemGroup))]
     [UpdateBefore(typeof(DamageApplySystem))]
-    [UpdateBefore(typeof(SlowEffectDecaySystem))]
     public partial struct EarthWaveSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
         {
+            state.RequireForUpdate<EarthWave>();
             state.RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
         }
 
+        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
-            ref EnemySpatialGridSystem gridSystem =
-                ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
+            ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle).Complete();
             var grid = gridSystem.Grid.AsReadOnly();
 

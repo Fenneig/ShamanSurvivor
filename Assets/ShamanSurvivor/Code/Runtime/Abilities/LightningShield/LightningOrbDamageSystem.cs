@@ -1,4 +1,5 @@
 ﻿using System;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -12,6 +13,12 @@ namespace ShamanSurvivor.Runtime
     {
         private const double TWO_PI = Math.PI * 2.0;
 
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<LightningOrb>();
+        }
+
+        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();

@@ -1,4 +1,5 @@
 ﻿using ShamanSurvivor.Shared;
+using Unity.Burst;
 using Unity.Entities;
 
 namespace ShamanSurvivor.Runtime
@@ -7,9 +8,16 @@ namespace ShamanSurvivor.Runtime
     [UpdateBefore(typeof(DamageApplySystem))]
     public partial struct BurningSystem : ISystem
     {
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<Burning>();
+        }
+
+        [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            state.Dependency.Complete();
+            state.EntityManager.CompleteDependencyBeforeRW<Dead>();
+            
             float deltaTime = SystemAPI.Time.DeltaTime;
             
             var healthLookup = SystemAPI.GetComponentLookup<Health>();

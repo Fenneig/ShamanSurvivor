@@ -2,6 +2,7 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -11,11 +12,13 @@ namespace ShamanSurvivor.Runtime
     [UpdateInGroup(typeof(GameAbilitySystemGroup))]
     public partial struct ProjectileAbilitySystem : ISystem
     {
+        private const float NoTargetRetrySeconds = 0.10f;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<AbilityCatalogTag>();
-            state.RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
+            state.RequireForUpdate<BeginInitializationEntityCommandBufferSystem.Singleton>();
             state.RequireForUpdate<PlayerTag>();
             state.RequireForUpdate<ProjectileAbilityDefinition>();
         }
@@ -24,7 +27,6 @@ namespace ShamanSurvivor.Runtime
         public void OnUpdate(ref SystemState state)
         {
             Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();
-
             float deltaTime = SystemAPI.Time.DeltaTime;
 
             DynamicBuffer<AbilityState> abilities = SystemAPI.GetBuffer<AbilityState>(player);
@@ -33,82 +35,126 @@ namespace ShamanSurvivor.Runtime
             DynamicBuffer<AbilityDefinition> definitions = SystemAPI.GetBuffer<AbilityDefinition>(catalogEntity);
             DynamicBuffer<ProjectileAbilityDefinition> projectileDefinitions = SystemAPI.GetBuffer<ProjectileAbilityDefinition>(catalogEntity);
 
-            EntityCommandBuffer ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>()
-                .CreateCommandBuffer(state.WorldUnmanaged);
-            
-            SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
-            ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
-            gridSystem.BuildHandle.Complete();
-            var grid = gridSystem.Grid.AsReadOnly();
-            float3 playerPosition = SystemAPI.GetComponent<LocalTransform>(player).Position;
+            bool hasReadyProjectileAbility = false;
 
             for (int i = 0; i < abilities.Length; i++)
             {
                 AbilityState ability = abilities[i];
-                
-                if (!TryGetProjectileDefinition(projectileDefinitions, ability.Ability, out ProjectileAbilityDefinition projectileDefinition))
+
+                if (!TryGetProjectileDefinition(projectileDefinitions, ability.Ability, out _))
                     continue;
-                if (!TryGetDefinition(definitions, ability.Ability, out AbilityDefinition definition))
-                    continue;
-                
+
                 ability.CooldownRemaining -= deltaTime;
+                abilities[i] = ability;
+
+                if (ability.CooldownRemaining <= 0f)
+                    hasReadyProjectileAbility = true;
+            }
+
+            if (!hasReadyProjectileAbility)
+                return;
+
+            SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
+            ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
+
+            JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle).Complete();
+            var grid = gridSystem.Grid.AsReadOnly();
+            float3 playerPosition = SystemAPI.GetComponent<LocalTransform>(player).Position;
+
+            using NativeList<EnemySpatialEntry> targets = new NativeList<EnemySpatialEntry>(8, Allocator.Temp);
+
+            EntityCommandBuffer ecb = default;
+            bool ecbCreated = false;
+
+            for (int i = 0; i < abilities.Length; i++)
+            {
+                AbilityState ability = abilities[i];
 
                 if (ability.CooldownRemaining > 0f)
+                    continue;
+
+                if (!TryGetProjectileDefinition(projectileDefinitions, ability.Ability,
+                        out ProjectileAbilityDefinition projectileDefinition))
+                    continue;
+
+                if (!TryGetDefinition(definitions, ability.Ability, out AbilityDefinition definition))
+                    continue;
+
+                float quantityBonus = UpgradeProgressUtility.GetBonus(
+                    upgrades, definition.Ability, UpgradeKey.Quantity);
+                int projectileCount = math.max(1, 1 + (int)quantityBonus);
+
+                targets.Clear();
+                SpatialQuery.CollectNearest(
+                    grid, playerPosition.xy, definition.Range, projectileCount, targets);
+
+                if (targets.Length == 0)
                 {
+                    ability.CooldownRemaining = NoTargetRetrySeconds;
                     abilities[i] = ability;
                     continue;
                 }
 
-                float quantityBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Quantity);
-                int projectileCount = 1 + (int)quantityBonus;
-                using NativeList<EnemySpatialEntry> targets = new NativeList<EnemySpatialEntry>(projectileCount, Allocator.Temp);
-                SpatialQuery.CollectNearest(grid, playerPosition.xy, definition.Range, projectileCount, targets);
-                
-                if (targets.Count == 0)
+                if (!ecbCreated)
                 {
-                    abilities[i] = ability;
-                    continue;
+                    ecb = SystemAPI.GetSingleton<BeginInitializationEntityCommandBufferSystem.Singleton>()
+                        .CreateCommandBuffer(state.WorldUnmanaged);
+                    ecbCreated = true;
                 }
 
-                Fire(player, playerPosition, definition, projectileDefinition, upgrades, ecb, targets, projectileCount, ref state);
+                LocalTransform prefabTransform = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab);
 
-                float frequencyBonus = UpgradeProgressUtility.GetBonus(upgrades, ability.Ability, UpgradeKey.Frequency);
-                float cooldownDuration = definition.AttackInterval / (1f + frequencyBonus);
+                Fire(player, playerPosition, in definition, in projectileDefinition, prefabTransform, upgrades, ecb, targets, projectileCount);
+
+                float frequencyBonus = UpgradeProgressUtility.GetBonus(
+                    upgrades, ability.Ability, UpgradeKey.Frequency);
+                float cooldownDuration = math.max(
+                    0.01f,
+                    definition.AttackInterval / math.max(0.01f, 1f + frequencyBonus));
+
                 ability.CooldownRemaining = cooldownDuration;
                 ability.CooldownDuration = cooldownDuration;
                 abilities[i] = ability;
             }
         }
 
-        private void Fire(Entity player, 
-            float3 playerPosition, 
+        private static void Fire(
+            Entity player,
+            float3 playerPosition,
             in AbilityDefinition definition,
-            in  ProjectileAbilityDefinition projectileDefinition, 
+            in ProjectileAbilityDefinition projectileDefinition,
+            LocalTransform prefabTransform,
             DynamicBuffer<UpgradeProgress> upgrades,
             EntityCommandBuffer ecb,
             NativeList<EnemySpatialEntry> targets,
-            int projectileCount,
-            ref SystemState state)
+            int projectileCount)
         {
-            LocalTransform projectileTransform = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab);
             float damageBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Damage);
             float sizeBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Size);
             float durationBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Duration);
             float effectBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.EffectStrength);
-            
-            projectileTransform.Position = playerPosition;
+
+            ProjectileModifierSnapshot modifiers = new ProjectileModifierSnapshot
+            {
+                SizeMultiplier = 1f + sizeBonus,
+                DurationMultiplier = 1f + durationBonus,
+                EffectStrengthMultiplier = 1f + effectBonus,
+                DamageMultiplier = 1f + damageBonus
+            };
+
+            quaternion prefabRotation = prefabTransform.Rotation;
+            prefabTransform.Position = playerPosition;
 
             for (int i = 0; i < projectileCount; i++)
             {
-                Entity projectile = ecb.Instantiate(projectileDefinition.ProjectilePrefab);
-                quaternion prefabRotation = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab).Rotation;
-                float2 direction = math.normalizesafe(targets[i % targets.Length].Position - playerPosition.xy);
+                float2 direction = math.normalizesafe(
+                    targets[i % targets.Length].Position - playerPosition.xy);
+
                 float angle = math.atan2(direction.y, direction.x);
-                quaternion directionRotation = quaternion.RotateZ(angle);
-                projectileTransform.Rotation = math.mul(directionRotation, prefabRotation);
-                
-                projectile.Set(ecb, projectileTransform);
-                
+                prefabTransform.Rotation = math.mul(quaternion.RotateZ(angle), prefabRotation);
+
+                Entity projectile = ecb.Instantiate(projectileDefinition.ProjectilePrefab);
+                ecb.SetComponent(projectile, prefabTransform);
                 ecb.SetComponent(projectile, new Projectile
                 {
                     Source = player,
@@ -118,45 +164,37 @@ namespace ShamanSurvivor.Runtime
                     RemainingLifetime = projectileDefinition.ProjectileLifetime,
                     Element = definition.DamageElement
                 });
-
-                ecb.SetComponent(projectile, new ProjectileModifierSnapshot
-                {
-                    SizeMultiplier = 1f + sizeBonus,
-                    DurationMultiplier = 1f + durationBonus,
-                    EffectStrengthMultiplier = 1f + effectBonus,
-                    DamageMultiplier = 1f + damageBonus
-                });
+                ecb.SetComponent(projectile, modifiers);
             }
         }
 
-        private bool TryGetDefinition(DynamicBuffer<AbilityDefinition> definitions, AbilityId ability, out AbilityDefinition abilityDefinition)
+        private static bool TryGetDefinition(DynamicBuffer<AbilityDefinition> definitions, AbilityId ability, out AbilityDefinition result)
         {
-            foreach (var definition in definitions)
+            for (int i = 0; i < definitions.Length; i++)
             {
-                if (definition.Ability == ability)
-                {
-                    abilityDefinition = definition;
-                    return true;
-                }
+                if (definitions[i].Ability != ability)
+                    continue;
+
+                result = definitions[i];
+                return true;
             }
-            
-            abilityDefinition = default;
+
+            result = default;
             return false;
         }
-        
 
-        private bool TryGetProjectileDefinition(DynamicBuffer<ProjectileAbilityDefinition> definitions, AbilityId ability, out ProjectileAbilityDefinition abilityDefinition)
+        private static bool TryGetProjectileDefinition(DynamicBuffer<ProjectileAbilityDefinition> definitions, AbilityId ability, out ProjectileAbilityDefinition result)
         {
-            foreach (var definition in definitions)
+            for (int i = 0; i < definitions.Length; i++)
             {
-                if (definition.Ability == ability)
-                {
-                    abilityDefinition = definition;
-                    return true;
-                }
+                if (definitions[i].Ability != ability)
+                    continue;
+
+                result = definitions[i];
+                return true;
             }
-            
-            abilityDefinition = default;
+
+            result = default;
             return false;
         }
     }

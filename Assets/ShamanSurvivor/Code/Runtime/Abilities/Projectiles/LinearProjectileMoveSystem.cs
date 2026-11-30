@@ -21,21 +21,21 @@ namespace ShamanSurvivor.Runtime
         {
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
-            ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>();
+            ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>(true);
             EntityCommandBuffer ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>().CreateCommandBuffer(state.WorldUnmanaged);
             JobHandle dependency = JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle);
 
             var job = new MoveProjectileJob
             {
                 Grid = gridSystem.Grid.AsReadOnly(),
-                ECB = ecb,
+                ECB = ecb.AsParallelWriter(),
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 DeadLookup = deadLookup
             };
 
-            JobHandle handle = job.Schedule(dependency);
-            gridSystem.RegisterReader(handle);
+            JobHandle handle = job.ScheduleParallel(dependency);
             state.Dependency = handle;
+            gridSystem.RegisterReader(handle);
         }
     }
 }

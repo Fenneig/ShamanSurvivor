@@ -32,7 +32,7 @@ namespace ShamanSurvivor.Authoring
                 });
                 AddBuffer<UpgradeProgress>(entity);
                 DynamicBuffer<AbilityState> abilities = AddBuffer<AbilityState>(entity);
-                abilities.Add(new AbilityState { Ability = AbilityId.LightningShield, CooldownRemaining = 0, CooldownDuration = 0});
+                abilities.Add(new AbilityState { Ability = AbilityId.LavaEruption, CooldownRemaining = 0, CooldownDuration = 0});
                 AddBuffer<PassiveProgress>(entity);
                 
                 AddComponent(entity, new LightningShieldOrbitState
@@ -41,6 +41,7 @@ namespace ShamanSurvivor.Authoring
                     Initialized = false
                 });
                 AddBuffer<LightningOrbReference>(entity);
+                AddBuffer<EvolvedAbility>(entity);
             }
         }
     }

@@ -1,4 +1,5 @@
-﻿using Unity.Burst;
+﻿using ShamanSurvivor.Shared;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -26,6 +27,9 @@ namespace ShamanSurvivor.Runtime
             ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>();
             ComponentLookup<Health> healthLookup = SystemAPI.GetComponentLookup<Health>(true);
             BufferLookup<DamageEvent> damageLookup = SystemAPI.GetBufferLookup<DamageEvent>();
+            
+            BufferLookup<EvolvedAbility> evolvedLookup = SystemAPI.GetBufferLookup<EvolvedAbility>(true);
+            bool hasPoolDefinition = SystemAPI.TryGetSingleton(out LavaPoolDefinition poolDefinition);
             
             foreach (var (projectile, hit, lavaImpact, snapshot, entity) in 
                      SystemAPI.Query<RefRO<Projectile>, RefRO<ProjectileHitEvent>, RefRO<LavaImpact>, RefRO<ProjectileModifierSnapshot>>().WithEntityAccess())
@@ -57,6 +61,19 @@ namespace ShamanSurvivor.Runtime
                         TickInterval = lavaImpact.ValueRO.BurnTickInterval,
                         TickTimer = wasBurning ? burningComponent.TickTimer : lavaImpact.ValueRO.BurnTickInterval
                     };
+                    
+                    if (hasPoolDefinition && evolvedLookup.HasBuffer(projectile.ValueRO.Source) &&
+                        AbilityEvolutionUtility.IsEvolved(evolvedLookup[projectile.ValueRO.Source], AbilityId.LavaEruption))
+                    {
+                        LavaPoolSpawnUtility.Spawn(
+                            ecb,
+                            projectile.ValueRO.Source,
+                            hit.ValueRO.Position,
+                            poolDefinition,
+                            snapshot.ValueRO,
+                            projectile.ValueRO.Element
+                            );
+                    }
 
                     SystemAPI.SetComponent(target.Entity, burningComponent);
 

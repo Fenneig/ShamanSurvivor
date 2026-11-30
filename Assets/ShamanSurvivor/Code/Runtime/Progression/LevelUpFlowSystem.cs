@@ -71,9 +71,19 @@ namespace ShamanSurvivor.Runtime
                 return;
 
             int selectedIndex = levelUp.ValueRO.SelectedIndex;
-            
+
             if (selectedIndex < 0)
+            {
+                if (selectedIndex != -1)
+                    levelUp.ValueRW.SelectedIndex = -1;
                 return;
+            }
+
+            if (selectedIndex >= options.Length)
+            {
+                levelUp.ValueRW.SelectedIndex = -1;
+                return;
+            }
 
             LevelUpOption selected = options[selectedIndex];
 
@@ -92,17 +102,26 @@ namespace ShamanSurvivor.Runtime
                     throw new ArgumentOutOfRangeException();
             }
 
+            // Только обычная карточка расходует один Level Up.
             experience.ValueRW.PendingLevelUps--;
-
             levelUp.ValueRW.SelectedIndex = -1;
 
-            if (experience.ValueRO.PendingLevelUps > 0 && GenerateOptions(upgradeDefinitions, upgradeProgress, unlockedAbilities, options, passiveDefinitions, passiveProgress, abilityDefinitions, ref levelUp.ValueRW))
+            if (experience.ValueRO.PendingLevelUps > 0 &&
+                GenerateOptions(
+                    upgradeDefinitions,
+                    upgradeProgress,
+                    unlockedAbilities,
+                    options,
+                    passiveDefinitions,
+                    passiveProgress,
+                    abilityDefinitions,
+                    ref levelUp.ValueRW))
+            {
                 return;
-            
-            options.Clear();
-            
-            flow.ValueRW.Phase = GamePhase.Playing;
+            }
 
+            options.Clear();
+            flow.ValueRW.Phase = GamePhase.Playing;
         }
 
         private bool GenerateOptions(

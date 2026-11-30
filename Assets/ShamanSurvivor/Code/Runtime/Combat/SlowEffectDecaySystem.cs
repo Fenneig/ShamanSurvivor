@@ -5,7 +5,6 @@ namespace ShamanSurvivor.Runtime
 {
     [BurstCompile]
     [UpdateInGroup(typeof(GameMovementSystemGroup))]
-    [UpdateAfter(typeof(EarthquakeZoneSystem))]
     public partial struct SlowEffectDecaySystem : ISystem
     {
         [BurstCompile]

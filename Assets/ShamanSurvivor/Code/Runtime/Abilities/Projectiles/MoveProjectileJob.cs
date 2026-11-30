@@ -14,11 +14,12 @@ namespace ShamanSurvivor.Runtime
         [ReadOnly] public NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly Grid;
         [ReadOnly] public ComponentLookup<Dead> DeadLookup;
 
-        public EntityCommandBuffer ECB;
+        public EntityCommandBuffer.ParallelWriter ECB;
 
         public float DeltaTime;
 
         private void Execute(
+            [ChunkIndexInQuery] int sortKey,
             Entity entity,
             ref LocalTransform transform,
             ref Projectile projectile,
@@ -28,7 +29,7 @@ namespace ShamanSurvivor.Runtime
 
             if (projectile.RemainingLifetime <= 0f)
             {
-                ECB.DestroyEntity(entity);
+                ECB.DestroyEntity(sortKey, entity);
 
                 return;
             }
@@ -43,7 +44,7 @@ namespace ShamanSurvivor.Runtime
                 float3 position = transform.Position;
                 position.xy = hitPosition;
                 
-                ECB.AddComponent(entity, new ProjectileHitEvent
+                ECB.AddComponent(sortKey, entity, new ProjectileHitEvent
                 {
                     Target = hitEntity,
                     Position = hitPosition

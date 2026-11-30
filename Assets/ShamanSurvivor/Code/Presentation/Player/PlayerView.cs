@@ -3,7 +3,7 @@ using Unity.Entities.HybridViews.Modules.HybridEntityViews;
 using Unity.Transforms;
 using UnityEngine;
 
-namespace ShamanSurvivor.Code.Presentation.Player
+namespace ShamanSurvivor.Presentation
 {
     public sealed class PlayerView : EntityView
     {

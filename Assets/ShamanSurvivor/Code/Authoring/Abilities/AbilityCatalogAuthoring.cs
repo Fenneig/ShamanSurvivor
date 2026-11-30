@@ -1,5 +1,6 @@
 ﻿using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Shared;
 using Unity.Entities;
 using UnityEngine;
 
@@ -8,7 +9,13 @@ namespace ShamanSurvivor.Authoring
     public sealed class AbilityCatalogAuthoring : MonoBehaviour
     {
         [SerializeField] private AbilityCatalogConfig _config;
-
+        [SerializeField] private AbilityId[] _evolvableAbilities;
+        
+        [Header("Evolution")]
+        [SerializeField] private bool _evolutionEnabled = true;
+        [SerializeField] private bool _evolutionRequireCurrency = false;
+        [SerializeField, Min(1)] private int _evolutionCurrencyCost = 1;
+        
         private class Baker : Baker<AbilityCatalogAuthoring>
         {
             public override void Bake(AbilityCatalogAuthoring authoring)
@@ -19,6 +26,17 @@ namespace ShamanSurvivor.Authoring
                 
                 DynamicBuffer<AbilityDefinition> abilities = AddBuffer<AbilityDefinition>(entity);
                 DynamicBuffer<ProjectileAbilityDefinition> projectiles = AddBuffer<ProjectileAbilityDefinition>(entity);
+                DynamicBuffer<AbilityEvolutionDefinition> evolutions = AddBuffer<AbilityEvolutionDefinition>(entity);
+               
+                AddComponent(entity, new EvolutionEconomyComponents.EvolutionSettings
+                {
+                    Enabled = authoring._evolutionEnabled,
+                    RequireCurrency = authoring._evolutionRequireCurrency,
+                    CurrencyCost = Mathf.Max(1, authoring._evolutionCurrencyCost)
+                });
+                
+                foreach (var authoringEvolvableAbility in authoring._evolvableAbilities)
+                    evolutions.Add(new AbilityEvolutionDefinition { Ability = authoringEvolvableAbility });
                 
                 foreach (var ability in authoring._config.Abilities)
                 {
@@ -31,6 +49,17 @@ namespace ShamanSurvivor.Authoring
                         Range = ability.Range,
                         CanUnlock =  ability.CanUnlock,
                     });
+                    
+                    if (ability is LavaEruptionConfig lava)
+                    {
+                        AddComponent(entity, new LavaPoolDefinition
+                        {
+                            Radius = lava.PoolRadius,
+                            Duration = lava.PoolDuration,
+                            TickInterval = lava.PoolTickInterval,
+                            DamagePerTick = lava.PoolDamagePerTick
+                        });
+                    }
                     
                     if (ability is ProjectileAbilityConfig projectileAbility)
                     {

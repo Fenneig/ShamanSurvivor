@@ -23,7 +23,7 @@ namespace Modules.AudioEvents
         [SerializeField]
         private AudioBank _bank;
 
-#if ODIN_INSPECTOR
+#if ODIN_INSPECTOR && UNITY_EDITOR
         [HorizontalGroup]
         [HideLabel]
         [ValueDropdown(nameof(ValuesDropdown))]
