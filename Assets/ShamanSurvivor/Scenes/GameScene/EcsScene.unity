@@ -288,7 +288,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Runtime::ShamanSurvivor.Code.Runtime.ProgressionAuthoring
   _config: {fileID: 11400000, guid: d465576dacab22044b14f14063af8fc8, type: 2}
-  _randomSeed: 2947
+  _randomSeed: 1910
 --- !u!4 &1046199478
 Transform:
   m_ObjectHideFlags: 0

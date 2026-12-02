@@ -54,10 +54,22 @@ namespace ShamanSurvivor.Authoring
                     {
                         AddComponent(entity, new LavaPoolDefinition
                         {
-                            Radius = lava.PoolRadius,
-                            Duration = lava.PoolDuration,
-                            TickInterval = lava.PoolTickInterval,
-                            DamagePerTick = lava.PoolDamagePerTick
+                            Radius = lava.LavaPool.PoolRadius,
+                            Duration = lava.LavaPool.PoolDuration,
+                            TickInterval = lava.LavaPool.PoolTickInterval,
+                            DamagePerTick = lava.LavaPool.PoolDamagePerTick
+                        });
+                    }
+
+                    if (ability is LightningConfig lightning)
+                    {
+                        LightningVolleySettings volley = lightning.LightningVolley;
+
+                        AddComponent(entity, new LightningVolleyDefinition
+                        {
+                            ProjectilesPerVolley = volley.ProjectilesPerVolley,
+                            VolleyDurationAsCooldownFraction = volley.VolleyDurationAsCooldownFraction,
+                            DamagePerShotFraction = volley.DamagePerShotFraction
                         });
                     }
                     

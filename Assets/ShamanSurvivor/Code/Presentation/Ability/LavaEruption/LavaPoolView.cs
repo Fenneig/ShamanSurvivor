@@ -1,16 +1,13 @@
 ﻿using UnityEngine;
 
 namespace ShamanSurvivor.Presentation
-{
-    // Passive View: only renders supplied data and animates its own sprites.
-    // No ECS access, no gameplay decisions.
-    public sealed class LavaPoolView : MonoBehaviour
+{    public sealed class LavaPoolView : MonoBehaviour
     {
         [Header("Layers")]
         [SerializeField] private SpriteRenderer _surface;
         [SerializeField] private SpriteRenderer _cracks;
         [SerializeField] private SpriteRenderer _glow;
-        [SerializeField] private SpriteRenderer _debugHitbox; // Optional; disable its GameObject in prefab.
+        [SerializeField] private SpriteRenderer _debugHitbox;
 
         [Header("Layer Sizes (relative to gameplay radius)")]
         [SerializeField, Min(0.01f)] private float _surfaceSize = 1f;
@@ -18,7 +15,7 @@ namespace ShamanSurvivor.Presentation
         [SerializeField, Min(0.01f)] private float _glowSize = 1.1f;
 
         [Header("Animation")]
-        [SerializeField, Min(0f)] private float _pulseFrequency = 1.25f; // Cycles per second.
+        [SerializeField, Min(0f)] private float _pulseFrequency = 1.25f;
         [SerializeField, Range(0f, 0.5f)] private float _glowPulseAmount = 0.08f;
         [SerializeField, Range(0f, 1f)] private float _glowOpacityVariation = 0.15f;
         [SerializeField] private float _glowRotationDegreesPerSecond = 4f;
@@ -77,7 +74,7 @@ namespace ShamanSurvivor.Presentation
 
                 SetDiameter(_surface, gameplayDiameter * _surfaceSize);
                 SetDiameter(_cracks, gameplayDiameter * _cracksSize);
-                SetDiameter(_debugHitbox, gameplayDiameter); // Exact gameplay radius.
+                SetDiameter(_debugHitbox, gameplayDiameter);
                 _glowBaseDiameter = gameplayDiameter * _glowSize;
             }
 
