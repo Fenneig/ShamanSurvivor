@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using ShamanSurvivor.Shared;
+using UnityEngine;
 
 namespace ShamanSurvivor.Configs
 {
@@ -6,5 +7,7 @@ namespace ShamanSurvivor.Configs
     public class AbilityCatalogConfig : GameConfig
     {
         [SerializeField] public AbilityConfig[] Abilities;
+        [SerializeField] public AbilityId[] EvolvableAbilities;
+
     }
 }

@@ -9,7 +9,6 @@ namespace ShamanSurvivor.Authoring
     public sealed class AbilityCatalogAuthoring : MonoBehaviour
     {
         [SerializeField] private AbilityCatalogConfig _config;
-        [SerializeField] private AbilityId[] _evolvableAbilities;
         [Header("Evolution")]
         [SerializeField] private bool _evolutionEnabled = true;
         [SerializeField] private bool _evolutionRequireCurrency = false;
@@ -38,13 +37,9 @@ namespace ShamanSurvivor.Authoring
                     CurrencyCost = authoring._evolutionCurrencyCost
                 });
 
-                if (authoring._evolvableAbilities != null)
-                {
-                    foreach (AbilityId ability in authoring._evolvableAbilities)
-                    {
+                if (authoring._config.EvolvableAbilities != null)
+                    foreach (AbilityId ability in authoring._config.EvolvableAbilities)
                         evolutions.Add(new AbilityEvolutionDefinition { Ability = ability });
-                    }
-                }
 
                 foreach (AbilityConfig config in authoring._config.Abilities)
                 {

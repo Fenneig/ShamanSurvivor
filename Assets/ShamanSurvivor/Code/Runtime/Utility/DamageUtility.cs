@@ -11,9 +11,7 @@ namespace ShamanSurvivor.Runtime
             ref ComponentLookup<Dead> deadLookup,
             in DamageEvent damageEvent)
         {
-            if (!healthLookup.HasComponent(target) ||
-                !damageLookup.HasBuffer(target) ||
-                !deadLookup.HasComponent(target))
+            if (!IsDamageable(target, ref healthLookup, ref damageLookup, ref deadLookup))
                 return false;
 
             if (deadLookup.IsComponentEnabled(target))
@@ -46,5 +44,13 @@ namespace ShamanSurvivor.Runtime
 
             return false;
         }
+        
+        public static bool IsDamageable(
+            Entity target, 
+            ref ComponentLookup<Health> healthLookup,
+            ref BufferLookup<DamageEvent> damageLookup,
+            ref ComponentLookup<Dead> deadLookup) =>
+            healthLookup.HasComponent(target) && damageLookup.HasBuffer(target) &&
+            (!deadLookup.HasComponent(target) || !deadLookup.IsComponentEnabled(target));
     }
 }

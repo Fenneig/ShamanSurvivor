@@ -312,6 +312,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1518226325011843099, guid: 58a9843a7200fa64ab071bd9b182bd26, type: 3}
+      propertyPath: _evolvableAbilities.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1518226325011843099, guid: 58a9843a7200fa64ab071bd9b182bd26, type: 3}
+      propertyPath: '_evolvableAbilities.Array.data[2]'
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 4179605252965668907, guid: 58a9843a7200fa64ab071bd9b182bd26, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
