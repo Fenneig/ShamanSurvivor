@@ -22,3 +22,6 @@ MonoBehaviour:
   Duration: 4
   TickInterval: 0.5
   SlowAmount: 0.3
+  Epicenter:
+    CenterDamageMultiplier: 2
+    CenterSlowMultiplier: 5

@@ -22,5 +22,9 @@ namespace ShamanSurvivor.Runtime
         public float TickTimer;
 
         public float SlowAmount;
+
+        public bool IsEpicenter;
+        public float CenterDamageMultiplier;
+        public float CenterSlowMultiplier;
     }
 }

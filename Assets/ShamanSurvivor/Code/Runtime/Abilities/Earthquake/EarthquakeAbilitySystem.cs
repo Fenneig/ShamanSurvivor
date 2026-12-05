@@ -94,7 +94,7 @@ namespace ShamanSurvivor.Runtime
             var ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>().CreateCommandBuffer(state.WorldUnmanaged);
 
             Entity zone = ecb.CreateEntity();
-            ecb.AddComponent(zone, new EarthquakeZone
+            var zoneData = new EarthquakeZone
             {
                 Source = player,
                 DamageElement = DamageElement.Earth,
@@ -105,7 +105,15 @@ namespace ShamanSurvivor.Runtime
                 TickInterval = earthquake.TickInterval,
                 TickTimer = 0f,
                 SlowAmount = effectiveSlow
-            });
+            };
+
+            var epicenterDefinitions = SystemAPI.GetComponentLookup<EpicenterDefinition>(true);
+            var evolvedAbilities = SystemAPI.GetBufferLookup<EvolvedAbility>(true);
+
+            EpicenterUtility.ApplySnapshot(
+                ref zoneData, player, epicenterDefinitions, evolvedAbilities, catalog);
+
+            ecb.AddComponent(zone, zoneData);
 
             abilityState.CooldownRemaining = cooldown;
             abilityState.CooldownDuration = cooldown;

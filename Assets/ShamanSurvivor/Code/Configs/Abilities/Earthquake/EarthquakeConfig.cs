@@ -15,5 +15,8 @@ namespace ShamanSurvivor.Configs
         public float TickInterval = 0.5f;
         [Range(0f, SlowUtility.UPPER_BOUND)]
         public float SlowAmount = 0.3f;
+
+        [Header("Evolutions:")]
+        public EpicenterConfig Epicenter = new();
     }
 }

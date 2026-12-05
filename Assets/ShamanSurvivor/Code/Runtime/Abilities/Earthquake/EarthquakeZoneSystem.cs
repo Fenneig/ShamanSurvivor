@@ -2,7 +2,6 @@
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -21,6 +20,10 @@ namespace ShamanSurvivor.Runtime
         public void OnUpdate(ref SystemState state)
         {
             state.Dependency.Complete();
+            state.EntityManager.CompleteDependencyBeforeRO<Health>();
+            state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
+            state.EntityManager.CompleteDependencyBeforeRW<Dead>();
+            state.EntityManager.CompleteDependencyBeforeRW<Slow>();
 
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
@@ -49,6 +52,7 @@ namespace ShamanSurvivor.Runtime
                     continue;
                 }
                 
+                targets.Clear();
                 SpatialQuery.CollectInRadius(grid, zone.ValueRO.Position, zone.ValueRO.Radius, targets);
                 float tickInterval = math.max(0.01f, zone.ValueRO.TickInterval);
 
@@ -65,6 +69,8 @@ namespace ShamanSurvivor.Runtime
 
                 zone.ValueRW.TickTimer = tickTimer;
 
+                EarthquakeZone zoneData = zone.ValueRO;
+
                 for (int i = 0; i < targets.Length; i++)
                 {
                     Entity target = targets[i].Entity;
@@ -72,17 +78,30 @@ namespace ShamanSurvivor.Runtime
                     if (!deadLookup.HasComponent(target) || deadLookup.IsComponentEnabled(target))
                         continue;
 
+                    float damageMultiplier = 1f;
+                    float slowAmount = zoneData.SlowAmount;
+
+                    if (zoneData.IsEpicenter)
+                    {
+                        float distance = math.distance(targets[i].Position, zoneData.Position);
+                        float strength = 1f - math.saturate(distance / math.max(0.0001f, zoneData.Radius));
+
+                        damageMultiplier = math.lerp(1f, zoneData.CenterDamageMultiplier, strength);
+                        float slowMultiplier = math.lerp(1f, zoneData.CenterSlowMultiplier, strength);
+                        slowAmount = math.clamp(slowAmount * slowMultiplier, 0f, SlowUtility.UPPER_BOUND);
+                    }
+
                     if (slowLookup.HasBuffer(target))
                     {
                         DynamicBuffer<Slow> slowEffects = slowLookup[target];
                         
-                        SlowUtility.ApplyOrRefresh(slowEffects, target, zone.ValueRO.SlowAmount, deltaTime * 2);
+                        SlowUtility.ApplyOrRefresh(slowEffects, target, slowAmount, deltaTime * 2);
                     }
                     
                     if (damageTicks <= 0)
                         continue;
                     
-                    float damage = zone.ValueRO.DamagePerTick * damageTicks;
+                    float damage = zoneData.DamagePerTick * damageTicks * damageMultiplier;
 
                     DamageUtility.TryAddDamage(target, ref healthLookup, ref damageLookup, ref deadLookup,
                         new DamageEvent
@@ -93,7 +112,6 @@ namespace ShamanSurvivor.Runtime
                         });
                 }
 
-                state.Dependency = default;
             }
         }
     }
