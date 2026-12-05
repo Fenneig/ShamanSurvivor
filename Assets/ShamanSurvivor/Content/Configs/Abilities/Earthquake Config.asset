@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Earthquake Config
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.EarthquakeConfig
   Ability: 4
-  Damage: 5
+  Damage: 2
   DamageElement: 4
   Range: 8
   AttackInterval: 3
@@ -21,7 +21,7 @@ MonoBehaviour:
   Radius: 1.5
   Duration: 4
   TickInterval: 0.5
-  SlowAmount: 0.3
+  SlowAmount: 0.2
   Epicenter:
     CenterDamageMultiplier: 2
     CenterSlowMultiplier: 5
