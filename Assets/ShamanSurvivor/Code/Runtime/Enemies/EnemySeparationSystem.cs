@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -11,9 +11,12 @@ namespace ShamanSurvivor.Runtime
     [UpdateInGroup(typeof(GameSeparationSystemGroup))]
     public partial struct EnemySeparationSystem : ISystem
     {
+        private EntityQuery _wallQuery;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            _wallQuery = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
             state.RequireForUpdate<EnemySeparation>();
         }
         
@@ -24,9 +27,10 @@ namespace ShamanSurvivor.Runtime
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             var grid = gridSystem.Grid.AsReadOnly();
             JobHandle dependency = JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle);
-            var job = new SeparationJob { Grid = grid, DeltaTime = SystemAPI.Time.DeltaTime };
+            var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.TempJob);
+            var job = new SeparationJob { Grid = grid, Walls = walls, DeltaTime = SystemAPI.Time.DeltaTime };
             JobHandle separationHandle = job.ScheduleParallel(dependency);
-            state.Dependency = separationHandle;
+            state.Dependency = walls.Dispose(separationHandle);
             gridSystem.RegisterReader(separationHandle);
         }
 
@@ -34,6 +38,7 @@ namespace ShamanSurvivor.Runtime
         [WithAll(typeof(EnemyTag))]
         public partial struct SeparationJob : IJobEntity
         {
+            [ReadOnly] public NativeArray<StoneWall> Walls;
             public NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly Grid;
             public float DeltaTime;
             
@@ -50,7 +55,7 @@ namespace ShamanSurvivor.Runtime
                     return;
 
                 float alpha = 1f - math.exp(-separation.Strength * DeltaTime);
-                position += correction * alpha;
+                position = StoneWallCollisionUtility.Resolve(position, correction * alpha, hitRadius.Value, Walls);
                 float3 newPosition = transform.Position;
                 newPosition.xy = position;
                 transform.Position = newPosition;

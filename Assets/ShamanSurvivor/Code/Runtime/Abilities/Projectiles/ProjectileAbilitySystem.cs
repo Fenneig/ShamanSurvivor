@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Shared;
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -37,6 +37,11 @@ namespace ShamanSurvivor.Runtime
             if (SystemAPI.HasComponent<LightningVolleyDefinition>(catalogEntity))
                 volleyConfig = SystemAPI.GetComponent<LightningVolleyDefinition>(catalogEntity);
             
+            StoneWallDefinition wallDefinition = default;
+            bool hasWallDefinition = SystemAPI.HasComponent<StoneWallDefinition>(catalogEntity);
+            if (hasWallDefinition)
+                wallDefinition = SystemAPI.GetComponent<StoneWallDefinition>(catalogEntity);
+
             DynamicBuffer<AbilityDefinition> definitions = SystemAPI.GetBuffer<AbilityDefinition>(catalogEntity);
             DynamicBuffer<ProjectileAbilityDefinition> projectileDefinitions = SystemAPI.GetBuffer<ProjectileAbilityDefinition>(catalogEntity);
 
@@ -86,8 +91,12 @@ namespace ShamanSurvivor.Runtime
                     FireLightningVolleys(player, playerPosition, definition, projectileDefinition,
                         upgrades, ecb, targets, projectileCount, cooldownDuration, in volleyConfig, ref state);
                 else
+                {
+                    bool isStoneWall = hasWallDefinition && definition.Ability == AbilityId.EarthWave &&
+                        AbilityEvolutionUtility.IsEvolved(evolvedAbilities, AbilityId.EarthWave);
                     Fire(player, playerPosition, definition, projectileDefinition,
-                        upgrades, ecb, targets, projectileCount, ref state);
+                        upgrades, ecb, targets, projectileCount, isStoneWall, in wallDefinition, ref state);
+                }
                 
                 ability.CooldownRemaining = cooldownDuration;
                 ability.CooldownDuration = cooldownDuration;
@@ -164,6 +173,8 @@ namespace ShamanSurvivor.Runtime
             EntityCommandBuffer ecb,
             NativeList<EnemySpatialEntry> targets,
             int projectileCount,
+            bool isStoneWall,
+            in StoneWallDefinition wallDefinition,
             ref SystemState state)
         {
             LocalTransform projectileTransform = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab);
@@ -177,6 +188,15 @@ namespace ShamanSurvivor.Runtime
             for (int i = 0; i < projectileCount; i++)
             {
                 Entity projectile = ecb.Instantiate(projectileDefinition.ProjectilePrefab);
+                if (isStoneWall)
+                {
+                    ecb.AddComponent(projectile, new StoneWallSnapshot
+                    {
+                        Duration = wallDefinition.Duration * math.max(0.01f, 1f + durationBonus),
+                        WidthMultiplier = wallDefinition.WidthMultiplier,
+                        Thickness = wallDefinition.Thickness
+                    });
+                }
                 quaternion prefabRotation = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab).Rotation;
                 float2 direction = math.normalizesafe(targets[i % targets.Length].Position - playerPosition.xy);
                 float angle = math.atan2(direction.y, direction.x);

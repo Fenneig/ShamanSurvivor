@@ -1,4 +1,5 @@
-﻿using Unity.Burst;
+using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -9,17 +10,27 @@ namespace ShamanSurvivor.Runtime
     [UpdateAfter(typeof(WaterWaveSystem))]
     public partial struct ForcedDisplacementSystem : ISystem
     {
+        private EntityQuery _wallQuery;
+
+        public void OnCreate(ref SystemState state)
+        {
+            _wallQuery = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
+        }
+
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
             float deltaTime = SystemAPI.Time.DeltaTime;
+            using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
+            var enemyLookup = SystemAPI.GetComponentLookup<EnemyTag>(true);
+            var radiusLookup = SystemAPI.GetComponentLookup<HitRadius>(true);
 
             foreach (var (
                          transform,
-                         displacement)
+                         displacement, entity)
                      in SystemAPI.Query<
                          RefRW<LocalTransform>,
-                         RefRW<ForcedDisplacement>>())
+                         RefRW<ForcedDisplacement>>().WithEntityAccess())
             {
                 if (displacement.ValueRO.RemainingDistance <= 0f)
                     continue;
@@ -27,7 +38,11 @@ namespace ShamanSurvivor.Runtime
                 float distance = math.min(displacement.ValueRO.Speed * deltaTime, displacement.ValueRO.RemainingDistance);
 
                 float3 position = transform.ValueRO.Position;
-                position.xy += displacement.ValueRO.Direction * distance;
+                float2 delta = displacement.ValueRO.Direction * distance;
+                if (enemyLookup.HasComponent(entity) && radiusLookup.HasComponent(entity))
+                    position.xy = StoneWallCollisionUtility.Resolve(position.xy, delta, radiusLookup[entity].Value, walls);
+                else
+                    position.xy += delta;
                 transform.ValueRW.Position = position;
                 displacement.ValueRW.RemainingDistance -= distance;
 

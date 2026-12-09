@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
@@ -23,6 +23,10 @@ namespace ShamanSurvivor.Runtime
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle).Complete();
+            state.EntityManager.CompleteDependencyBeforeRW<Dead>();
+            state.EntityManager.CompleteDependencyBeforeRW<Slow>();
+            state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
+            state.EntityManager.CompleteDependencyBeforeRO<Health>();
             var grid = gridSystem.Grid.AsReadOnly();
 
             ComponentLookup<Health> healthLookup = SystemAPI.GetComponentLookup<Health>(true);
@@ -33,6 +37,7 @@ namespace ShamanSurvivor.Runtime
                 .CreateCommandBuffer(state.WorldUnmanaged);
 
             float deltaTime = SystemAPI.Time.DeltaTime;
+            var walls = SystemAPI.GetComponentLookup<StoneWallSnapshot>(true);
 
             using NativeList<EnemySpatialEntry> targets = new(Allocator.Temp);
 
@@ -48,20 +53,17 @@ namespace ShamanSurvivor.Runtime
                              RefRO<EarthWave>>()
                          .WithEntityAccess())
             {
-                projectile.ValueRW.RemainingLifetime -= deltaTime;
-
-                if (projectile.ValueRO.RemainingLifetime <= 0f)
-                {
-                    ecb.DestroyEntity(entity);
-                    continue;
-                }
+                float step = math.min(deltaTime, math.max(0f, projectile.ValueRO.RemainingLifetime));
+                projectile.ValueRW.RemainingLifetime -= step;
+                bool expired = projectile.ValueRO.RemainingLifetime <= 0f;
 
                 float2 direction = math.normalizesafe(projectile.ValueRO.Direction, new float2(1f, 0f));
                 float2 start = transform.ValueRO.Position.xy;
-                float2 end = start + direction * projectile.ValueRO.Speed * deltaTime;
+                float2 end = start + direction * projectile.ValueRO.Speed * step;
                 float halfWidth = wave.ValueRO.HalfWidth * snapshot.ValueRO.SizeMultiplier;
                 float halfDepth = wave.ValueRO.HalfDepth * snapshot.ValueRO.SizeMultiplier;
 
+                targets.Clear();
                 SpatialQuery.CollectSweptEllipseHits(grid, start, end, direction, halfWidth, halfDepth, targets);
                 DynamicBuffer<ProjectileHitHistory> history = SystemAPI.GetBuffer<ProjectileHitHistory>(entity);
 
@@ -104,6 +106,25 @@ namespace ShamanSurvivor.Runtime
                 float3 newPosition = transform.ValueRO.Position;
                 newPosition.xy = end;
                 transform.ValueRW.Position = newPosition;
+
+                if (expired)
+                {
+                    if (walls.HasComponent(entity))
+                    {
+                        var settings = walls[entity];
+                        Entity wall = ecb.CreateEntity();
+                        ecb.AddComponent(wall, new StoneWall
+                        {
+                            Position = end,
+                            Normal = direction,
+                            HalfWidth = math.max(0.01f, halfWidth * settings.WidthMultiplier),
+                            HalfThickness = math.max(0.005f, settings.Thickness * snapshot.ValueRO.SizeMultiplier * 0.5f),
+                            Duration = settings.Duration,
+                            RemainingDuration = settings.Duration
+                        });
+                    }
+                    ecb.DestroyEntity(entity);
+                }
             }
         }
     }

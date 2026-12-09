@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Runtime;
 using UnityEngine;
 
 namespace ShamanSurvivor.Configs
@@ -12,5 +12,8 @@ namespace ShamanSurvivor.Configs
         [Header("Slow")]
         [Range(0f, SlowUtility.UPPER_BOUND)] public float SlowAmount = 0.25f;
         [Min(0.1f)] public float SlowDuration = 2f;
+
+        [Header("Evolution: Stone Wall")]
+        public StoneWallSettings StoneWall = new();
     }
 }
