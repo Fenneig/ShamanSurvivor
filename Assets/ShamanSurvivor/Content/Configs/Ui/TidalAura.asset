@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.AbilityCardConfig
   Ability: 6
   DisplayName: "\u041F\u0440\u0438\u043B\u0438\u0432\u043D\u0430\u044F \u0412\u043E\u043B\u043D\u0430"
-  UnlockDescription: "\u041F\u0440\u0438\u043B\u0438\u0432\u043D\u0430\u044F \u0432\u043E\u043B\u043D\u0430"
+  UnlockDescription: "\u041F\u0440\u0438\u043B\u0438\u0432\u043D\u0430\u044F \u0430\u0443\u0440\u0430"
   NameColor: {r: 0.28235295, g: 0.7254902, b: 1, a: 1}
-  Icon: {fileID: 21300000, guid: 651480e99883df240915fee30f6dd9f2, type: 3}
+  Icon: {fileID: 21300000, guid: ad5e3ad4599084848a5496453d64bed0, type: 3}
   Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
   Keys:
   - Key: 0
@@ -35,3 +35,32 @@ MonoBehaviour:
     DescriptionFormat: "\u0420\u0430\u0437\u043C\u0435\u0440 +{0:P0}"
     BonusPerPick: 0.2
     MaxPicks: 4
+  Evolutions:
+  - Evolution: 701
+    DisplayName: "\u041E\u043A\u0435\u0430\u043D\u0441\u043A\u0430\u044F \u0431\u0443\u0440\u044F"
+    Description: "\u0421\u043E\u0437\u0434\u0430\u0435\u0442 \u0434\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u0443\u044E
+      \u0437\u043E\u043D\u0443 \u0441 \u043F\u043E\u043D\u0438\u0436\u0435\u043D\u044B\u043C
+      \u0443\u0440\u043E\u043D\u043E\u043C"
+    Icon: {fileID: 21300000, guid: 5bbca1dc7935b9348852cd287077d9a3, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 702
+    DisplayName: "\u0426\u0443\u043D\u0430\u043C\u0438"
+    Description: "\u041A\u0430\u0436\u0434\u044B\u0439 10-\u0439 \u043E\u0431\u0449\u0438\u0439
+      \u0442\u0438\u043A \u0441\u043E\u0437\u0434\u0430\u0451\u0442 \u0440\u0430\u0441\u0445\u043E\u0434\u044F\u0449\u0443\u044E\u0441\u044F
+      \u0432\u043E\u043B\u043D\u0443 \u0441 \u0443\u0440\u043E\u043D\u043E\u043C
+      \u0438 \u043E\u0442\u0442\u0430\u043B\u043A\u0438\u0432\u0430\u043D\u0438\u0435\u043C."
+    Icon: {fileID: 21300000, guid: d7a40b16b24274741a479e5d3c2641cd, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 703
+    DisplayName: "\u0413\u043B\u0443\u0431\u0438\u043D\u043D\u043E\u0435 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
+    Description: "\u0423\u0440\u043E\u043D \u0440\u0430\u0441\u0442\u0451\u0442 \u0441
+      \u043A\u0430\u0436\u0434\u044B\u043C \u043F\u043E\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u043C
+      \u0442\u0438\u043A\u043E\u043C"
+    Icon: {fileID: 21300000, guid: cd032656ee3c1ce4fbbdcd5247b40d88, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}

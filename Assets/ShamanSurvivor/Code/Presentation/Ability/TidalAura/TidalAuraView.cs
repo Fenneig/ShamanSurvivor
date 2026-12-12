@@ -24,6 +24,9 @@ namespace ShamanSurvivor.Presentation
         [Header("Debug Hitbox")]
         [SerializeField] private SpriteRenderer _debugHitbox;
         
+        [Header("Evolution Layers")]
+        [SerializeField] private TidalAuraEvolutionLayers _evolutionLayers;
+
         private Color _ripple1Color;
         private Color _ripple2Color;
 
@@ -49,6 +52,11 @@ namespace ShamanSurvivor.Presentation
 
         public void Show(Vector2 position, float radius, float cooldownPhase, float zPosition)
         {
+            Show(position, radius, cooldownPhase, zPosition, Time.deltaTime);
+        }
+
+        public void Show(Vector2 position, float radius, float cooldownPhase, float zPosition, float deltaTime)
+        {
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
 
@@ -69,7 +77,14 @@ namespace ShamanSurvivor.Presentation
             UpdateRipple(_ripple2, _ripple2Color, radius, phase2);
             
             UpdateDebugHitbox(radius);
-            RotateElements(Time.deltaTime);
+            RotateElements(deltaTime);
+        }
+
+        public void ShowEvolution(ShamanSurvivor.Runtime.TidalAuraVisualState state, float deltaTime)
+        {
+            if (_evolutionLayers != null)
+                _evolutionLayers.Render(state, _surface, deltaTime);
+            UpdateDebugHitbox(state.OuterRadius);
         }
 
         private void UpdateRipple(SpriteRenderer renderer, Color baseColor, float auraRadius, float phase)

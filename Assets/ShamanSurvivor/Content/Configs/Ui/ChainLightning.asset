@@ -20,7 +20,7 @@ MonoBehaviour:
     \u0438 \u043F\u0435\u0440\u0435\u043F\u0440\u044B\u0433\u0438\u0432\u0430\u0435\u0442
     \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0435 \u0446\u0435\u043B\u0438."
   NameColor: {r: 0.70980394, g: 0.42352945, b: 1, a: 1}
-  Icon: {fileID: 21300000, guid: b8e3bc8736eea36468227051f432dfbd, type: 3}
+  Icon: {fileID: 21300000, guid: c44372238bd65f248b3e3cbf4565db93, type: 3}
   Frame: {fileID: 21300000, guid: 2cb685d8b17f2f043908c74c27929a45, type: 3}
   Keys:
   - Key: 0
@@ -41,3 +41,16 @@ MonoBehaviour:
       {0} \u0446\u0435\u043B\u044C"
     BonusPerPick: 2
     MaxPicks: 4
+  Evolutions:
+  - Evolution: 301
+    DisplayName: "\u0413\u0440\u043E\u0437\u043E\u0432\u043E\u0439 \u0440\u0430\u0437\u0440\u044F\u0434\u043D\u0438\u043A"
+    Description: "\u041E\u0442\u043C\u0435\u0447\u0430\u0435\u0442 \u043F\u0435\u0440\u0432\u0443\u044E
+      \u043F\u043E\u0440\u0430\u0436\u0435\u043D\u043D\u0443\u044E \u0446\u0435\u043B\u044C,
+      \u0446\u0435\u043F\u043D\u0430\u044F \u043C\u043E\u043B\u043D\u0438\u044F \u0441\u043E\u0437\u0434\u0430\u0435\u0442
+      \u0434\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u0443\u044E
+      \u0446\u0435\u043F\u044C \u0432 \u043A\u0430\u0436\u0434\u0443\u044E \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043D\u0443\u044E
+      \u0446\u0435\u043B\u044C"
+    Icon: {fileID: 21300000, guid: 3aa82d40a6df83d4f808a940d7ba2406, type: 3}
+    Frame: {fileID: 21300000, guid: 2cb685d8b17f2f043908c74c27929a45, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}

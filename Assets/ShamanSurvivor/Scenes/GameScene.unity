@@ -1810,6 +1810,7 @@ MonoBehaviour:
   _z: -0.2
   _riseDuration: 0.15
   _breakDuration: 0.25
+  _maxParticleTail: 2
 --- !u!1 &1093027195
 GameObject:
   m_ObjectHideFlags: 0
@@ -3110,7 +3111,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.LevelUpEvolutionView
   _optionsPanel: {fileID: 1470232927}
   _optionsRoot: {fileID: 1470232928}
-  _optionPrefab: {fileID: 3655173825650873223, guid: 37fb0b7a37e8cbf45b31e43f514110ec, type: 3}
+  _cardPrefab: {fileID: 7265936849403400900, guid: 37fb0b7a37e8cbf45b31e43f514110ec, type: 3}
 --- !u!1001 &1715799689
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3269,7 +3270,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.TidalAuraPresenter
   _view: {fileID: 54265122}
+  _wavePrefab: {fileID: 1677732973487374079, guid: fb2dbded241b6da4c9f68fd558abf538, type: 3}
+  _pressurePrefab: {fileID: 6724171219639439670, guid: 190d317e84df1d848864a610ccd801b0, type: 3}
+  _effectsRoot: {fileID: 757516665}
+  _maxVisibleEffects: 32
   _zPosition: -0.15
+  _waveZPosition: -0.16
+  _pressureZPosition: -0.12
 --- !u!1 &1792463672
 GameObject:
   m_ObjectHideFlags: 0

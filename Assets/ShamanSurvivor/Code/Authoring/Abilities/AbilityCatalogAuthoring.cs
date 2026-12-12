@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Configs;
+using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
 using ShamanSurvivor.Shared;
 using Unity.Entities;
@@ -13,6 +13,7 @@ namespace ShamanSurvivor.Authoring
         [SerializeField] private bool _evolutionEnabled = true;
         [SerializeField] private bool _evolutionRequireCurrency = false;
         [SerializeField, Min(1)] private int _evolutionCurrencyCost = 1;
+        [SerializeField] private AbilityEvolutionDefinition[] _evolutionDefinitions;
 
         private class Baker : Baker<AbilityCatalogAuthoring>
         {
@@ -37,9 +38,7 @@ namespace ShamanSurvivor.Authoring
                     CurrencyCost = authoring._evolutionCurrencyCost
                 });
 
-                if (authoring._config.EvolvableAbilities != null)
-                    foreach (AbilityId ability in authoring._config.EvolvableAbilities)
-                        evolutions.Add(new AbilityEvolutionDefinition { Ability = ability });
+                BakeEvolutions(authoring, evolutions);
 
                 foreach (AbilityConfig config in authoring._config.Abilities)
                 {
@@ -59,6 +58,28 @@ namespace ShamanSurvivor.Authoring
                     });
 
                     AbilityBakeStrategyRegistry.Bake(config, this, entity);
+                }
+            }
+
+            private static void BakeEvolutions(AbilityCatalogAuthoring authoring,
+                DynamicBuffer<AbilityEvolutionDefinition> evolutions)
+            {
+                if (authoring._config.EvolvableAbilities == null || authoring._evolutionDefinitions == null)
+                    return;
+
+                foreach (var definition in authoring._evolutionDefinitions)
+                {
+                    if (definition.Evolution == EvolutionId.None)
+                        continue;
+
+                    foreach (AbilityId ability in authoring._config.EvolvableAbilities)
+                    {
+                        if (ability != definition.Ability)
+                            continue;
+
+                        evolutions.Add(definition);
+                        break;
+                    }
                 }
             }
         }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using ShamanSurvivor.Shared;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -18,5 +18,10 @@ namespace ShamanSurvivor.Configs
         [TableList]
 #endif
         public List<LevelUpCardCatalog.AbilityKeyEntry> Keys;
+
+#if ODIN_INSPECTOR
+        [TableList]
+#endif
+        public List<LevelUpCardCatalog.EvolutionEntry> Evolutions = new();
     }
 }

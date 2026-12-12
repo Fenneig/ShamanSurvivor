@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using TMPro;
+using ShamanSurvivor.Configs;
+using ShamanSurvivor.Runtime;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace ShamanSurvivor.Presentation
 {
@@ -10,68 +10,44 @@ namespace ShamanSurvivor.Presentation
     {
         [SerializeField] private GameObject _optionsPanel;
         [SerializeField] private Transform _optionsRoot;
-        [SerializeField] private Button _optionPrefab;
+        [SerializeField] private LevelUpCardView _cardPrefab;
 
-        private struct OptionItem
-        {
-            public Button Button;
-            public TMP_Text Label;
-        }
-
-        private readonly List<OptionItem> _items = new();
+        private readonly List<LevelUpCardView> _cards = new();
 
         public event Action<int> OptionClicked;
 
-        public void SetOptions(IReadOnlyList<string> optionNames)
+        public void SetOptions(IReadOnlyList<AbilityEvolutionDefinition> options, LevelUpCardCatalog catalog)
         {
-            if (optionNames == null)
-                throw new ArgumentNullException(nameof(optionNames));
+            if (options == null)
+                throw new ArgumentNullException(nameof(options));
 
-            if (_optionPrefab == null || _optionsRoot == null)
+            if (_cardPrefab == null || _optionsRoot == null)
             {
-                Debug.LogError("[LevelUpEvolutionView] Assign Option Prefab and Options Root.", this);
+                Debug.LogError("[LevelUpEvolutionView] Assign Card Prefab and Options Root.", this);
+                foreach (var card in _cards)
+                    card.Hide();
                 return;
             }
 
-            while (_items.Count < optionNames.Count)
-                CreateOption();
+            while (_cards.Count < options.Count)
+                _cards.Add(Instantiate(_cardPrefab, _optionsRoot));
 
-            for (int i = 0; i < _items.Count; i++)
+            for (int i = 0; i < _cards.Count; i++)
             {
-                OptionItem item = _items[i];
-                bool visible = i < optionNames.Count;
-
-                item.Button.gameObject.SetActive(visible);
-                if (!visible)
+                if (i >= options.Count)
+                {
+                    _cards[i].Hide();
                     continue;
+                }
 
-                if (item.Label != null)
-                    item.Label.text = optionNames[i];
-
-                item.Button.interactable = true;
+                _cards[i].BindEvolution(i, options[i], catalog, NotifyOptionClicked);
             }
-        }
-
-        private void CreateOption()
-        {
-            int index = _items.Count;
-            Button button = Instantiate(_optionPrefab, _optionsRoot);
-            TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-
-            button.onClick.AddListener(() => OptionClicked?.Invoke(index));
-            button.gameObject.SetActive(false);
-
-            _items.Add(new OptionItem
-            {
-                Button = button,
-                Label = label
-            });
         }
 
         public void SetOptionsInteractable(bool interactable)
         {
-            for (int i = 0; i < _items.Count; i++)
-                _items[i].Button.interactable = interactable;
+            foreach (var card in _cards)
+                card.SetInteractable(interactable);
         }
 
         public void Show()
@@ -94,5 +70,7 @@ namespace ShamanSurvivor.Presentation
 
         public void PlayShowAnimation() { }
         public void PlayHideAnimation() { }
+
+        private void NotifyOptionClicked(int index) => OptionClicked?.Invoke(index);
     }
 }

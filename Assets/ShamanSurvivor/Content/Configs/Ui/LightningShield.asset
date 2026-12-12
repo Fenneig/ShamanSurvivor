@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: "\u0429\u0438\u0442 \u043C\u043E\u043B\u043D\u0438\u0439"
   UnlockDescription: "\u0429\u0438\u0442 \u043C\u043E\u043B\u043D\u0438\u0439"
   NameColor: {r: 0.70980394, g: 0.42352945, b: 1, a: 1}
-  Icon: {fileID: 21300000, guid: bfdb2c8978a53a04796e4cf3bbde3a65, type: 3}
+  Icon: {fileID: 21300000, guid: 7e57c88ef57ab764f9906d7d45d49c87, type: 3}
   Frame: {fileID: 21300000, guid: 2cb685d8b17f2f043908c74c27929a45, type: 3}
   Keys:
   - Key: 0
@@ -44,3 +44,4 @@ MonoBehaviour:
       \u0438\u0445 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u044F"
     BonusPerPick: 0.2
     MaxPicks: 5
+  Evolutions: []

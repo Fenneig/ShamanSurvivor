@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
-using ShamanSurvivor.Shared;
 using Unity.Entities;
 using UnityEngine;
 
@@ -20,10 +19,8 @@ namespace ShamanSurvivor.Presentation
             Evolution
         }
 
-        [Header("UI")]
-        [SerializeField] private LevelUpScreenView _view;
-        [Header("Data")]
-        [SerializeField] private LevelUpCardCatalog _levelUpCardCatalog;
+        [Header("UI")] [SerializeField] private LevelUpScreenView _view;
+        [Header("Data")] [SerializeField] private LevelUpCardCatalog _levelUpCardCatalog;
 
         private World _evolutionWorld;
         private EntityQuery _evolutionPlayerQuery;
@@ -37,8 +34,7 @@ namespace ShamanSurvivor.Presentation
         private bool _choicePending;
         private ScreenMode _mode = ScreenMode.Cards;
 
-        private readonly List<AbilityId> _availableEvolutions = new();
-        private readonly List<string> _evolutionOptionNames = new();
+        private readonly List<AbilityEvolutionDefinition> _availableEvolutions = new();
 
         private void Start()
         {
@@ -61,7 +57,7 @@ namespace ShamanSurvivor.Presentation
                 ComponentType.ReadOnly<GameFlowState>(),
                 ComponentType.ReadWrite<LevelUpState>(),
                 ComponentType.ReadOnly<LevelUpOption>()
-                );
+            );
 
             _view.ModeButtonClicked += OnModeButtonClicked;
             _view.EvolutionOptionClicked += OnEvolutionOptionClicked;
@@ -79,8 +75,7 @@ namespace ShamanSurvivor.Presentation
 
         private void Update()
         {
-            if (_progressionEntity != Entity.Null &&
-                !_entityManager.Exists(_progressionEntity))
+            if (_progressionEntity != Entity.Null && !_entityManager.Exists(_progressionEntity))
             {
                 _progressionEntity = Entity.Null;
             }
@@ -109,8 +104,7 @@ namespace ShamanSurvivor.Presentation
 
         private void Refresh(uint revision)
         {
-            DynamicBuffer<LevelUpOption> options =
-                _entityManager.GetBuffer<LevelUpOption>(_progressionEntity, true);
+            DynamicBuffer<LevelUpOption> options = _entityManager.GetBuffer<LevelUpOption>(_progressionEntity, true);
 
             _visible = true;
             _lastRevision = revision;
@@ -173,9 +167,7 @@ namespace ShamanSurvivor.Presentation
 
         private bool CanSubmitSelection()
         {
-            if (!_visible || !_choicePending ||
-                _progressionEntity == Entity.Null ||
-                !_entityManager.Exists(_progressionEntity))
+            if (!_visible || !_choicePending || _progressionEntity == Entity.Null || !_entityManager.Exists(_progressionEntity))
                 return false;
 
             GameFlowState flow = _entityManager.GetComponentData<GameFlowState>(_progressionEntity);
@@ -197,7 +189,12 @@ namespace ShamanSurvivor.Presentation
 
         private void OpenEvolutionSelection()
         {
-            if (_mode != ScreenMode.Cards || !CanSubmitSelection() || _availableEvolutions.Count == 0)
+            if (_mode != ScreenMode.Cards || !CanSubmitSelection())
+                return;
+
+            RefreshEvolutionUI();
+            
+            if (_availableEvolutions.Count == 0)
                 return;
 
             if (!TryGetEvolutionContext(out EntityManager em, out Entity player, out Entity catalog) || !CanAffordEvolution(em, player, catalog))
@@ -207,8 +204,8 @@ namespace ShamanSurvivor.Presentation
             }
 
             _mode = ScreenMode.Evolution;
-            UpdateEvolutionOptionNames();
-            _view.SetEvolutionOptions(_evolutionOptionNames);
+
+            _view.SetEvolutionOptions(_availableEvolutions, _levelUpCardCatalog);
             _view.ShowEvolutionMode();
             _view.SetModeButton(true, true, BACK_TO_CARDS_LABEL);
         }
@@ -242,15 +239,15 @@ namespace ShamanSurvivor.Presentation
                 EntityManager em = world.EntityManager;
 
                 _evolutionPlayerQuery = em.CreateEntityQuery(
-                    ComponentType.ReadOnly<PlayerTag>(), 
-                    ComponentType.ReadOnly<AbilityState>(), 
+                    ComponentType.ReadOnly<PlayerTag>(),
+                    ComponentType.ReadOnly<AbilityState>(),
                     ComponentType.ReadOnly<EvolvedAbility>()
-                    );
+                );
 
                 _evolutionCatalogQuery = em.CreateEntityQuery(
-                    ComponentType.ReadOnly<AbilityCatalogTag>(), 
+                    ComponentType.ReadOnly<AbilityCatalogTag>(),
                     ComponentType.ReadOnly<AbilityEvolutionDefinition>()
-                    );
+                );
             }
 
             entityManager = world.EntityManager;
@@ -269,15 +266,18 @@ namespace ShamanSurvivor.Presentation
             bool available = false;
             bool canAfford = false;
 
-            if (TryGetEvolutionContext(out EntityManager em, out Entity player, out Entity catalog) && em.HasComponent<EvolutionEconomyComponents.EvolutionSettings>(catalog))
+            if (TryGetEvolutionContext(out EntityManager em, out Entity player, out Entity catalog) &&
+                em.HasComponent<EvolutionEconomyComponents.EvolutionSettings>(catalog))
             {
-                EvolutionEconomyComponents.EvolutionSettings settings = em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
+                EvolutionEconomyComponents.EvolutionSettings settings =
+                    em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
 
                 if (settings.Enabled)
                 {
                     DynamicBuffer<AbilityState> abilities = em.GetBuffer<AbilityState>(player, true);
                     DynamicBuffer<EvolvedAbility> evolved = em.GetBuffer<EvolvedAbility>(player, true);
-                    DynamicBuffer<AbilityEvolutionDefinition> definitions = em.GetBuffer<AbilityEvolutionDefinition>(catalog, true);
+                    DynamicBuffer<AbilityEvolutionDefinition> definitions =
+                        em.GetBuffer<AbilityEvolutionDefinition>(catalog, true);
 
                     AbilityEvolutionUtility.CollectAvailable(
                         abilities, definitions, evolved, _availableEvolutions);
@@ -298,7 +298,8 @@ namespace ShamanSurvivor.Presentation
             if (!em.HasComponent<EvolutionEconomyComponents.EvolutionSettings>(catalog))
                 return false;
 
-            EvolutionEconomyComponents.EvolutionSettings settings = em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
+            EvolutionEconomyComponents.EvolutionSettings settings =
+                em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
 
             if (!settings.Enabled)
                 return false;
@@ -310,28 +311,33 @@ namespace ShamanSurvivor.Presentation
                 return false;
 
             int cost = Mathf.Max(0, settings.CurrencyCost);
-            EvolutionEconomyComponents.EvolutionCurrency currency = em.GetComponentData<EvolutionEconomyComponents.EvolutionCurrency>(player);
+            EvolutionEconomyComponents.EvolutionCurrency currency =
+                em.GetComponentData<EvolutionEconomyComponents.EvolutionCurrency>(player);
 
             return currency.Amount >= cost;
         }
 
-        private static bool TryApplyEvolution(EntityManager em, Entity player, Entity catalog, AbilityId ability)
+        private static bool TryApplyEvolution(EntityManager em, Entity player, Entity catalog,
+            AbilityEvolutionDefinition option)
         {
             if (!CanAffordEvolution(em, player, catalog))
                 return false;
 
-            EvolutionEconomyComponents.EvolutionSettings settings = em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
+            EvolutionEconomyComponents.EvolutionSettings settings =
+                em.GetComponentData<EvolutionEconomyComponents.EvolutionSettings>(catalog);
 
             DynamicBuffer<AbilityState> abilities = em.GetBuffer<AbilityState>(player, true);
-            DynamicBuffer<AbilityEvolutionDefinition> definitions = em.GetBuffer<AbilityEvolutionDefinition>(catalog, true);
+            DynamicBuffer<AbilityEvolutionDefinition> definitions =
+                em.GetBuffer<AbilityEvolutionDefinition>(catalog, true);
             DynamicBuffer<EvolvedAbility> evolved = em.GetBuffer<EvolvedAbility>(player);
 
-            if (!AbilityEvolutionUtility.TryEvolve(ability, abilities, definitions, evolved))
+            if (!AbilityEvolutionUtility.TryEvolve(option, abilities, definitions, evolved))
                 return false;
 
             if (settings.RequireCurrency)
             {
-                EvolutionEconomyComponents.EvolutionCurrency currency = em.GetComponentData<EvolutionEconomyComponents.EvolutionCurrency>(player);
+                EvolutionEconomyComponents.EvolutionCurrency currency =
+                    em.GetComponentData<EvolutionEconomyComponents.EvolutionCurrency>(player);
                 currency.Amount -= Mathf.Max(0, settings.CurrencyCost);
                 em.SetComponentData(player, currency);
             }
@@ -347,7 +353,7 @@ namespace ShamanSurvivor.Presentation
             if (index < 0 || index >= _availableEvolutions.Count)
                 return;
 
-            AbilityId ability = _availableEvolutions[index];
+            AbilityEvolutionDefinition option = _availableEvolutions[index];
 
             if (!TryGetEvolutionContext(out EntityManager em, out Entity player, out Entity catalog))
             {
@@ -355,7 +361,7 @@ namespace ShamanSurvivor.Presentation
                 return;
             }
 
-            if (!TryApplyEvolution(em, player, catalog, ability))
+            if (!TryApplyEvolution(em, player, catalog, option))
             {
                 RefreshEvolutionUI();
 
@@ -365,23 +371,15 @@ namespace ShamanSurvivor.Presentation
                 }
                 else
                 {
-                    UpdateEvolutionOptionNames();
-                    _view.SetEvolutionOptions(_evolutionOptionNames);
+                    _view.SetEvolutionOptions(_availableEvolutions, _levelUpCardCatalog);
                     _view.ShowEvolutionMode();
                     _view.SetModeButton(true, true, BACK_TO_CARDS_LABEL);
                 }
 
                 return;
             }
-            
-            ShowCardsMode();
-        }
 
-        private void UpdateEvolutionOptionNames()
-        {
-            _evolutionOptionNames.Clear();
-            foreach (var evolutionAbility in _availableEvolutions)
-                _evolutionOptionNames.Add(evolutionAbility.ToString());
+            ShowCardsMode();
         }
 
         private void Hide()

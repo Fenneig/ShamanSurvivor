@@ -1,4 +1,7 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using ShamanSurvivor.Configs;
+using ShamanSurvivor.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -26,27 +29,6 @@ namespace ShamanSurvivor.Presentation
 
         public LevelUpCardView GetCard(int index) => _cards[index];
 
-        private void Awake()
-        {
-            if (_modeButton != null)
-                _modeButton.onClick.AddListener(NotifyModeButtonClicked);
-
-            if (_evolutionView != null)
-                _evolutionView.OptionClicked += NotifyEvolutionOptionClicked;
-        }
-
-        private void OnDestroy()
-        {
-            if (_modeButton != null)
-                _modeButton.onClick.RemoveListener(NotifyModeButtonClicked);
-
-            if (_evolutionView != null)
-                _evolutionView.OptionClicked -= NotifyEvolutionOptionClicked;
-        }
-
-        private void NotifyModeButtonClicked() => ModeButtonClicked?.Invoke();
-        private void NotifyEvolutionOptionClicked(int index) => EvolutionOptionClicked?.Invoke(index);
-
         public void ShowCardsMode()
         {
             if (_root != null)
@@ -72,9 +54,9 @@ namespace ShamanSurvivor.Presentation
             PlayShowEvolutionAnimation();
         }
 
-        public void SetEvolutionOptions(System.Collections.Generic.IReadOnlyList<string> names)
+        public void SetEvolutionOptions(IReadOnlyList<AbilityEvolutionDefinition> options, LevelUpCardCatalog catalog)
         {
-            _evolutionView?.SetOptions(names);
+            _evolutionView?.SetOptions(options, catalog);
         }
 
         public void SetModeButton(bool visible, bool interactable, string label)
@@ -113,5 +95,26 @@ namespace ShamanSurvivor.Presentation
         public void PlayShowCardsAnimation() { }
         public void PlayShowEvolutionAnimation() { }
         public void PlayHideScreenAnimation() { }
+
+        private void Awake()
+        {
+            if (_modeButton != null)
+                _modeButton.onClick.AddListener(NotifyModeButtonClicked);
+
+            if (_evolutionView != null)
+                _evolutionView.OptionClicked += NotifyEvolutionOptionClicked;
+        }
+
+        private void OnDestroy()
+        {
+            if (_modeButton != null)
+                _modeButton.onClick.RemoveListener(NotifyModeButtonClicked);
+
+            if (_evolutionView != null)
+                _evolutionView.OptionClicked -= NotifyEvolutionOptionClicked;
+        }
+
+        private void NotifyModeButtonClicked() => ModeButtonClicked?.Invoke();
+        private void NotifyEvolutionOptionClicked(int index) => EvolutionOptionClicked?.Invoke(index);
     }
 }

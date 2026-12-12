@@ -1,7 +1,5 @@
 ﻿using ShamanSurvivor.Runtime;
-using ShamanSurvivor.Shared;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
 
@@ -11,174 +9,115 @@ namespace ShamanSurvivor.Presentation
     {
         [Header("View")]
         [SerializeField] private TidalAuraView _view;
+        [Header("Pooled Effects")]
+        [SerializeField] private TidalSurgeWaveView _wavePrefab;
+        [SerializeField] private DeepPressureEffectView _pressurePrefab;
+        [SerializeField] private Transform _effectsRoot;
+        [SerializeField, Min(0)] private int _maxVisibleEffects = 32;
         [Header("World")]
         [SerializeField] private float _zPosition = -0.15f;
+        [SerializeField] private float _waveZPosition = -0.16f;
+        [SerializeField] private float _pressureZPosition = -0.12f;
 
         private World _world;
         private EntityManager _entityManager;
-        private EntityQuery _playerQuery;
-        private EntityQuery _catalogQuery;
+        private EntityQuery _storageQuery;
+        private EntityQuery _flowQuery;
+        private Entity _owner;
+        private TidalAuraEffects _effects;
 
-        private Entity _player = Entity.Null;
+        private void Awake()
+        {
+            // Root must not follow the player or be disabled with the aura view.
+            _effects = new TidalAuraEffects(_wavePrefab, _pressurePrefab, _effectsRoot, _maxVisibleEffects);
+        }
 
         private void LateUpdate()
         {
-            if (!TryInitialize())
+            if (!TryInitialize() || !TryGetState(out Entity storage, out TidalAuraVisualState state))
             {
                 Hide();
                 return;
             }
-
-            if (!TryGetPlayer())
+            if (_owner != state.Owner)
             {
-                Hide();
-                return;
+                _effects.Clear();
+                _owner = state.Owner;
             }
-
-            if (!TryGetAuraState(out AbilityState auraState))
-            {
-                Hide();
-                return;
-            }
-
-            if (!TryGetAuraDefinition(out AbilityDefinition definition))
-            {
-                Hide();
-                return;
-            }
-
-            LocalTransform playerTransform = _entityManager.GetComponentData<LocalTransform>(_player);
-            float sizeMultiplier = GetSizeMultiplier();
-            float radius = definition.Range * sizeMultiplier;
-            float cooldownPhase = GetCooldownPhase(auraState);
-            float2 position = playerTransform.Position.xy;
-
-            _view.Show(new Vector2(position.x, position.y), radius, cooldownPhase, _zPosition);
-        }
-
-        private bool TryInitialize()
-        {
-            World world = World.DefaultGameObjectInjectionWorld;
-
-            if (world == null || !world.IsCreated)
-            {
-                _world = null;
-                _player = Entity.Null;
-                return false;
-            }
-
-            if (_world == world)
-                return true;
-
-            _world = world;
-            _entityManager = world.EntityManager;
-
-            _playerQuery = _entityManager.CreateEntityQuery(
-                ComponentType.ReadOnly<PlayerTag>(),
-                    ComponentType.ReadOnly<LocalTransform>(),
-                    ComponentType.ReadOnly<AbilityState>(),
-                    ComponentType.ReadOnly<UpgradeProgress>());
-
-            _catalogQuery = _entityManager.CreateEntityQuery(
-                    ComponentType.ReadOnly<AbilityCatalogTag>(),
-                    ComponentType.ReadOnly<AbilityDefinition>());
-
-            _player = Entity.Null;
-
-            return true;
-        }
-
-        private bool TryGetPlayer()
-        {
-            if (_player != Entity.Null && _entityManager.Exists(_player) && _entityManager.HasComponent<LocalTransform>(_player))
-                return true;
-
-            _player = Entity.Null;
-
-            if (_playerQuery.IsEmptyIgnoreFilter)
-                return false;
-
-            _player = _playerQuery.GetSingletonEntity();
-
-            return true;
-        }
-
-        private bool TryGetAuraState(out AbilityState result)
-        {
-            DynamicBuffer<AbilityState> abilities = _entityManager.GetBuffer<AbilityState>(_player, true);
-
-            for (int i = 0; i < abilities.Length; i++)
-            {
-                if (abilities[i].Ability != AbilityId.TidalAura)
-                    continue;
-
-                result = abilities[i];
-                return true;
-            }
-
-            result = default;
-            return false;
-        }
-
-        private bool TryGetAuraDefinition(out AbilityDefinition result)
-        {
-            result = default;
-
-            if (_catalogQuery.IsEmptyIgnoreFilter)
-                return false;
-
-            Entity catalog = _catalogQuery.GetSingletonEntity();
-
-            DynamicBuffer<AbilityDefinition> definitions = _entityManager.GetBuffer<AbilityDefinition>(catalog, true);
-
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                if (definitions[i].Ability != AbilityId.TidalAura)
-                    continue;
-
-                result = definitions[i];
-                return true;
-            }
-
-            return false;
-        }
-
-        private float GetSizeMultiplier()
-        {
-            DynamicBuffer<UpgradeProgress> upgrades = _entityManager.GetBuffer<UpgradeProgress>(_player, true);
-
-            for (int i = 0; i < upgrades.Length; i++)
-            {
-                UpgradeProgress upgrade = upgrades[i];
-
-                if (upgrade.Ability != AbilityId.TidalAura || upgrade.Key != UpgradeKey.Size)
-                    continue;
-
-                return Mathf.Max(0f, 1f + upgrade.TotalBonus);
-            }
-
-            return 1f;
-        }
-
-        private float GetCooldownPhase(AbilityState ability)
-        {
-            if (ability.CooldownDuration <= 0f)
-                return 0f;
-
-            float remaining = Mathf.Clamp01(ability.CooldownRemaining / ability.CooldownDuration);
-
-            return 1f - remaining;
-        }
-
-        private void Hide()
-        {
+            float dt = IsPlaying() ? Time.deltaTime : 0f;
+            var position = _entityManager.GetComponentData<LocalTransform>(state.Owner).Position;
             if (_view != null)
-                _view.Hide();
+            {
+                _view.Show(new Vector2(position.x, position.y), state.InnerRadius, state.CooldownPhase, _zPosition, dt);
+                _view.ShowEvolution(state, dt);
+            }
+            _effects.RenderWaves(_entityManager.GetBuffer<TidalAuraWave>(storage, true), state.Owner, _waveZPosition, dt);
+            _effects.RenderPressure(_entityManager.GetBuffer<TidalAuraPressure>(storage, true), _entityManager,
+                Mathf.Max(0, _maxVisibleEffects), _pressureZPosition, dt);
         }
 
         private void OnDisable()
         {
             Hide();
+        }
+
+        private void OnDestroy()
+        {
+            _effects?.Dispose();
+            if (_world != null && _world.IsCreated)
+            {
+                _storageQuery.Dispose();
+                _flowQuery.Dispose();
+            }
+        }
+
+        private bool TryInitialize()
+        {
+            World world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return false;
+            if (_world == world) return true;
+            if (_world != null && _world.IsCreated)
+            {
+                _storageQuery.Dispose();
+                _flowQuery.Dispose();
+            }
+            _effects.Clear();
+            _owner = Entity.Null;
+            _world = world;
+            _entityManager = world.EntityManager;
+            _storageQuery = _entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<TidalAuraVisualState>(),
+                ComponentType.ReadOnly<TidalAuraWave>(),
+                ComponentType.ReadOnly<TidalAuraPressure>());
+            _flowQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<GameFlowState>());
+            return true;
+        }
+
+        private bool TryGetState(out Entity storage, out TidalAuraVisualState state)
+        {
+            storage = Entity.Null;
+            state = default;
+            if (_storageQuery.CalculateEntityCount() != 1) return false;
+            storage = _storageQuery.GetSingletonEntity();
+            state = _entityManager.GetComponentData<TidalAuraVisualState>(storage);
+            if (state.Owner == Entity.Null || !_entityManager.Exists(state.Owner) ||
+                !_entityManager.HasComponent<PlayerTag>(state.Owner) ||
+                !_entityManager.HasComponent<LocalTransform>(state.Owner)) return false;
+            return !_entityManager.HasComponent<Dead>(state.Owner) ||
+                   !_entityManager.IsComponentEnabled<Dead>(state.Owner);
+        }
+
+        private bool IsPlaying()
+        {
+            if (_flowQuery.CalculateEntityCount() != 1) return false;
+            return _entityManager.GetComponentData<GameFlowState>(_flowQuery.GetSingletonEntity()).Phase == GamePhase.Playing;
+        }
+
+        private void Hide()
+        {
+            if (_view != null) _view.Hide();
+            _effects?.Clear();
+            _owner = Entity.Null;
         }
     }
 }

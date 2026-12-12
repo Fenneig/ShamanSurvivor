@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ShamanSurvivor.Shared;
 using UnityEngine;
@@ -37,6 +37,18 @@ namespace ShamanSurvivor.Configs
             public int MaxPicks;
         }
 
+        [Serializable]
+        public sealed class EvolutionEntry
+        {
+            public EvolutionId Evolution;
+            public string DisplayName;
+            [TextArea(2, 6)] public string Description;
+            public Sprite Icon;
+            public Sprite Frame;
+            public bool OverrideNameColor;
+            public Color NameColor = Color.white;
+        }
+
         [SerializeField] private List<AbilityCardConfig> _abilities = new();
         [SerializeField] private List<PassiveEntry> _passives = new();
 
@@ -48,7 +60,7 @@ namespace ShamanSurvivor.Configs
         {
             for (int i = 0; i < _abilities.Count; i++)
             {
-                if (_abilities[i].Ability != ability)
+                if (_abilities[i] == null || _abilities[i].Ability != ability)
                     continue;
 
                 result = _abilities[i];
@@ -63,7 +75,7 @@ namespace ShamanSurvivor.Configs
         {
             foreach (var abilityEntry in _abilities)
             {
-                if (abilityEntry.Ability != ability)
+                if (abilityEntry == null || abilityEntry.Ability != ability || abilityEntry.Keys == null)
                     continue;
                 
                 foreach (var keyEntry in abilityEntry.Keys)
@@ -92,6 +104,24 @@ namespace ShamanSurvivor.Configs
             }
 
             result = default;
+            return false;
+        }
+
+        public bool TryGetEvolution(AbilityId ability, EvolutionId evolution, out EvolutionEntry result)
+        {
+            result = null;
+            if (!TryGetAbility(ability, out var abilityCard) || abilityCard.Evolutions == null)
+                return false;
+
+            foreach (var entry in abilityCard.Evolutions)
+            {
+                if (entry == null || entry.Evolution != evolution)
+                    continue;
+
+                result = entry;
+                return true;
+            }
+
             return false;
         }
     }

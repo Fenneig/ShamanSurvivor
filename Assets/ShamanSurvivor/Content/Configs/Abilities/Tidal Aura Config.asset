@@ -13,8 +13,18 @@ MonoBehaviour:
   m_Name: Tidal Aura Config
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.TidalAuraConfig
   Ability: 6
-  Damage: 5
+  Damage: 1
   DamageElement: 3
   Range: 4
   AttackInterval: 1
   CanUnlock: 1
+  OuterRadiusMultiplier: 2
+  OuterDamageMultiplier: 0.5
+  TicksPerWave: 10
+  WaveRadiusMultiplier: 3
+  WaveDamageMultiplier: 1.5
+  WaveSpeed: 8
+  KnockbackDistance: 1.5
+  KnockbackSpeed: 6
+  DamageBonusPerTick: 0.1
+  MaxPressureBonus: 10

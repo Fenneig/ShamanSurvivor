@@ -8,6 +8,5 @@ namespace ShamanSurvivor.Configs
     {
         [SerializeField] public AbilityConfig[] Abilities;
         [SerializeField] public AbilityId[] EvolvableAbilities;
-
     }
 }

@@ -14,7 +14,8 @@ namespace ShamanSurvivor.Authoring
             new ChainLightningBakeStrategy(),
             new EarthquakeBakeStrategy(),
             new LightningShieldBakeStrategy(),
-            new EarthWaveBakeStrategy()
+            new EarthWaveBakeStrategy(),
+            new TidalAuraBakeStrategy()
         };
 
         public static void Bake(AbilityConfig config, IBaker baker, Entity catalog)

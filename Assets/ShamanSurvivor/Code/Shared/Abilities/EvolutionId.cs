@@ -1,0 +1,16 @@
+﻿namespace ShamanSurvivor.Shared
+{
+    public enum EvolutionId : ushort
+    {
+        None = 0,
+        Lightning_ThunderVolley = 101,
+        LavaEruption_LavaPool = 201,
+        ChainLightning_LightningRod = 301,
+        WaterWave_ReturnWave = 401,
+        Earthquake_Epicenter = 501,
+        EarthWave_StoneWall = 601,
+        TidalAura_OceanStorm = 701,
+        TidalAura_TidalWave = 702,
+        TidalAura_DeepPressure = 703
+    }
+}
