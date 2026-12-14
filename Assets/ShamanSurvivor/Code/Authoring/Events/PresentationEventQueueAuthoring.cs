@@ -15,6 +15,7 @@ namespace ShamanSurvivor.Authoring
                 AddComponent(entity, new PresentationEventQueueTag());
                 AddBuffer<ChainLightningVisualEvent>(entity);
                 AddBuffer<DamageNumberVisualEvent>(entity);
+                AddBuffer<LightningShieldVisualEvent>(entity);
             }
         }
     }

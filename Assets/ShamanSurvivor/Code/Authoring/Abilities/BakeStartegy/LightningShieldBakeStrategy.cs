@@ -17,7 +17,14 @@ namespace ShamanSurvivor.Authoring
             {
                 OrbitRadius = config.OrbitRadius,
                 OrbHitRadius = config.OrbHitRadius,
-                BaseOrbCount = config.BaseOrbCount
+                BaseOrbCount = config.BaseOrbCount,
+                BarrierOrbMultiplier = config.BarrierOrbMultiplier,
+                DischargeInterval = config.DischargeInterval,
+                DischargeDamageMultiplier = config.DischargeDamageMultiplier,
+                DischargeRange = config.DischargeRange,
+                OverloadHits = config.OverloadHits,
+                OverloadDamageMultiplier = config.OverloadDamageMultiplier,
+                OverloadRadius = config.OverloadRadius
             });
         }
     }

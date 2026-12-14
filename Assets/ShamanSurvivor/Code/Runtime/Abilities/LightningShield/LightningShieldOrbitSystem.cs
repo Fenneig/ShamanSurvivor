@@ -3,7 +3,6 @@ using ShamanSurvivor.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
-using UnityEngine;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -23,184 +22,206 @@ namespace ShamanSurvivor.Runtime
         {
             state.Dependency.Complete();
 
-            EntityManager entityManager = state.EntityManager;
-
+            EntityManager em = state.EntityManager;
             Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();
+            Entity catalog = SystemAPI.GetSingletonEntity<AbilityCatalogTag>();
+            int abilityIndex = FindAbilityIndex(em, player);
 
-            DynamicBuffer<AbilityState> abilities = entityManager.GetBuffer<AbilityState>(player);
+            if (abilityIndex < 0 || !TryGetDefinition(em, catalog, out var definition))
+            {
+                DeactivateShield(em, player);
+                return;
+            }
 
-            int abilityIndex = -1;
+            LightningOrb orb = BuildOrb(em, player, catalog, definition);
+            LightningShieldOrbitState orbit = em.GetComponentData<LightningShieldOrbitState>(player);
 
+            double angularSpeed = GetAngularSpeed(em, player, definition);
+            AdvanceOrbit(ref orbit, ref orb, angularSpeed, SystemAPI.Time.DeltaTime);
+            EnsurePoolCapacity(em, player, orb.OrbCount);
+            UpdateOrbs(em, player, orb);
+
+            em.SetComponentData(player, orbit);
+            UpdateAbilityState(em, player, abilityIndex);
+        }
+
+        private static int FindAbilityIndex(EntityManager em, Entity player)
+        {
+            var abilities = em.GetBuffer<AbilityState>(player, true);
             for (int i = 0; i < abilities.Length; i++)
             {
                 if (abilities[i].Ability == AbilityId.LightningShield)
-                {
-                    abilityIndex = i;
-                    break;
-                }
+                    return i;
             }
 
-            if (abilityIndex < 0)
+            return -1;
+        }
+
+        private static bool TryGetDefinition(EntityManager em, Entity catalog, out AbilityDefinition result)
+        {
+            var definitions = em.GetBuffer<AbilityDefinition>(catalog, true);
+            foreach (var definition in definitions)
             {
-                DeactivateAll(entityManager, player);
-
-                var inactiveOrbit = entityManager.GetComponentData<LightningShieldOrbitState>(player);
-
-                inactiveOrbit.Initialized = false;
-                entityManager.SetComponentData(player, inactiveOrbit);
-
-                return;
-            }
-
-            Entity catalog = SystemAPI.GetSingletonEntity<AbilityCatalogTag>();
-            LightningShieldDefinition shield = entityManager.GetComponentData<LightningShieldDefinition>(catalog);
-            DynamicBuffer<AbilityDefinition> definitions = entityManager.GetBuffer<AbilityDefinition>(catalog, true);
-            AbilityDefinition definition = default;
-            bool found = false;
-
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                if (definitions[i].Ability != AbilityId.LightningShield)
+                if (definition.Ability != AbilityId.LightningShield)
                     continue;
 
-                definition = definitions[i];
-                found = true;
-                break;
+                result = definition;
+                return true;
             }
 
-            if (!found)
+            result = default;
+            return false;
+        }
+
+        private static LightningOrb BuildOrb(EntityManager em, Entity player, Entity catalog, in AbilityDefinition definition)
+        {
+            var shield = em.GetComponentData<LightningShieldDefinition>(catalog);
+            var upgrades = em.GetBuffer<UpgradeProgress>(player, true);
+            EvolutionId evolution = GetEvolution(em, player);
+            float sizeMultiplier = 1f + GetBonus(upgrades, UpgradeKey.Size);
+
+            return new LightningOrb
             {
-                DeactivateAll(entityManager, player);
-                return;
-            }
+                Owner = player,
+                OrbCount = GetOrbCount(shield, GetBonus(upgrades, UpgradeKey.Quantity), evolution),
+                ToCenter = em.GetComponentData<LocalTransform>(player).Position.xy,
+                OrbitRadius = shield.OrbitRadius * sizeMultiplier,
+                HitRadius = shield.OrbHitRadius * sizeMultiplier,
+                Damage = definition.Damage * (1f + GetBonus(upgrades, UpgradeKey.Damage)),
+                Element = definition.DamageElement,
+                Evolution = evolution
+            };
+        }
 
-            DynamicBuffer<UpgradeProgress> upgrades = entityManager.GetBuffer<UpgradeProgress>(player, true);
+        private static EvolutionId GetEvolution(EntityManager em, Entity player)
+        {
+            if (!em.HasBuffer<EvolvedAbility>(player))
+                return EvolutionId.None;
 
-            float damageBonus = UpgradeProgressUtility.GetBonus(upgrades, AbilityId.LightningShield, UpgradeKey.Damage);
-            float frequencyBonus = UpgradeProgressUtility.GetBonus(upgrades, AbilityId.LightningShield, UpgradeKey.Frequency);
-            float quantityBonus = UpgradeProgressUtility.GetBonus(upgrades, AbilityId.LightningShield, UpgradeKey.Quantity);
-            float sizeBonus = UpgradeProgressUtility.GetBonus(upgrades, AbilityId.LightningShield, UpgradeKey.Size);
+            return AbilityEvolutionUtility.GetEvolution(em.GetBuffer<EvolvedAbility>(player, true), AbilityId.LightningShield);
+        }
+
+        private static float GetBonus(DynamicBuffer<UpgradeProgress> upgrades, UpgradeKey key) => 
+            UpgradeProgressUtility.GetBonus(upgrades, AbilityId.LightningShield, key);
+
+        private static int GetOrbCount(in LightningShieldDefinition shield, float quantityBonus, EvolutionId evolution)
+        {
             int count = math.max(1, shield.BaseOrbCount + (int)math.round(quantityBonus));
-            float sizeMultiplier = 1f + sizeBonus;
-            float orbitRadius = shield.OrbitRadius * sizeMultiplier;
-            float hitRadius = shield.OrbHitRadius * sizeMultiplier;
-            float damage = definition.Damage * (1f + damageBonus);
+            if (evolution == EvolutionId.LightningShield_ElectricBarrier)
+                count *= math.max(1, shield.BarrierOrbMultiplier);
 
+            return count;
+        }
+
+        private static double GetAngularSpeed(EntityManager em, Entity player, in AbilityDefinition definition)
+        {
+            float frequencyBonus = GetBonus(em.GetBuffer<UpgradeProgress>(player, true), UpgradeKey.Frequency);
             float period = math.max(0.01f, definition.AttackInterval / math.max(0.01f, 1f + frequencyBonus));
-            double angularSpeed = TWO_PI / period;
-            float deltaTime = SystemAPI.Time.DeltaTime;
-            LocalTransform playerTransform = entityManager.GetComponentData<LocalTransform>(player);
-            float2 center = playerTransform.Position.xy;
-            LightningShieldOrbitState orbit = entityManager.GetComponentData<LightningShieldOrbitState>(player);
+            return TWO_PI / period;
+        }
+
+        private static void AdvanceOrbit(ref LightningShieldOrbitState orbit, ref LightningOrb orb, double angularSpeed, float deltaTime)
+        {
             double previousAngle = orbit.TotalAngle;
-            
             orbit.TotalAngle += angularSpeed * deltaTime;
-            
-            bool resetSweep = !orbit.Initialized || orbit.PreviousCount != count || math.abs(orbit.PreviousRadius - orbitRadius) > 0.001f;
 
-            EnsurePoolCapacity(entityManager, player, count);
+            bool resetSweep = !orbit.Initialized || orbit.PreviousCount != orb.OrbCount || math.abs(orbit.PreviousRadius - orb.OrbitRadius) > 0.001f;
 
-            DynamicBuffer<LightningOrbReference> pool = entityManager.GetBuffer<LightningOrbReference>(player);
+            orb.FromAngle = resetSweep ? orbit.TotalAngle : previousAngle;
+            orb.FromCenter = resetSweep ? orb.ToCenter : orbit.PreviousPlayerPosition;
+            orb.ToAngle = orbit.TotalAngle;
 
+            orbit.PreviousPlayerPosition = orb.ToCenter;
+            orbit.PreviousCount = orb.OrbCount;
+            orbit.PreviousRadius = orb.OrbitRadius;
+            orbit.Initialized = true;
+        }
+
+        private static void UpdateOrbs(EntityManager em, Entity player, LightningOrb orb)
+        {
+            var pool = em.GetBuffer<LightningOrbReference>(player, true);
             for (int i = 0; i < pool.Length; i++)
             {
-                Entity orbEntity = pool[i].Value;
+                Entity entity = pool[i].Value;
+                bool active = i < orb.OrbCount;
+                SetOrbActive(em, entity, active);
 
-                bool shouldBeActive = i < count;
-
-                bool currentlyActive = entityManager.IsComponentEnabled<LightningOrbActive>(orbEntity);
-
-                if (currentlyActive != shouldBeActive)
-                {
-                    entityManager.SetComponentEnabled<LightningOrbActive>(orbEntity, shouldBeActive);
-
-                    if (shouldBeActive) 
-                        entityManager.GetBuffer<LightningOrbHit>(orbEntity).Clear();
-                }
-
-                if (!shouldBeActive)
+                if (!active)
                     continue;
 
-                double startAngle = resetSweep ? orbit.TotalAngle : previousAngle;
-                float2 startCenter = resetSweep ? center : orbit.PreviousPlayerPosition;
-
-                LightningOrb orb = new LightningOrb
-                {
-                    Owner = player,
-                    Slot = i,
-                    OrbCount = count,
-
-                    FromCenter = startCenter,
-                    ToCenter = center,
-
-                    FromAngle = startAngle,
-                    ToAngle = orbit.TotalAngle,
-
-                    OrbitRadius = orbitRadius,
-                    HitRadius = hitRadius,
-
-                    Damage = damage,
-                    Element = definition.DamageElement
-                };
-
-                entityManager.SetComponentData(orbEntity, orb);
-                float2 position = GetOrbitPosition(center, orbit.TotalAngle, i, count, orbitRadius);
-                entityManager.SetComponentData(orbEntity, LocalTransform.FromPosition(new float3(position, 0f)));
+                orb.Slot = i;
+                em.SetComponentData(entity, orb);
+                float2 position = GetOrbitPosition(orb);
+                em.SetComponentData(entity, LocalTransform.FromPosition(new float3(position, 0f)));
             }
+        }
 
-            orbit.PreviousPlayerPosition = center;
-            orbit.PreviousCount = count;
-            orbit.PreviousRadius = orbitRadius;
-            orbit.Initialized = true;
+        private static void SetOrbActive(EntityManager em, Entity entity, bool active)
+        {
+            if (em.IsComponentEnabled<LightningOrbActive>(entity) == active)
+                return;
 
-            entityManager.SetComponentData(player, orbit);
-
-            AbilityState ability = entityManager.GetBuffer<AbilityState>(player)[abilityIndex];
+            em.SetComponentEnabled<LightningOrbActive>(entity, active);
             
-            ability.CooldownDuration = 1;
-            ability.CooldownRemaining = 0;
+            if (!active)
+                return;
 
+            em.GetBuffer<LightningOrbHit>(entity).Clear();
+            em.SetComponentData(entity, new LightningOrbEvolutionState());
+        }
+
+        private static float2 GetOrbitPosition(in LightningOrb orb)
+        {
+            double angle = orb.ToAngle + TWO_PI * orb.Slot / orb.OrbCount;
+            return orb.ToCenter + new float2((float)Math.Cos(angle), (float)Math.Sin(angle)) * orb.OrbitRadius;
+        }
+
+        private static void EnsurePoolCapacity(EntityManager em, Entity player, int requiredCount)
+        {
+            int count = em.GetBuffer<LightningOrbReference>(player, true).Length;
+            
+            while (count < requiredCount)
+            {
+                Entity orb = CreateOrb(em, player);
+                var pool = em.GetBuffer<LightningOrbReference>(player);
+                pool.Add(new LightningOrbReference { Value = orb });
+                count++;
+            }
+        }
+
+        private static Entity CreateOrb(EntityManager em, Entity player)
+        {
+            Entity orb = em.CreateEntity(
+                typeof(LightningOrb),
+                typeof(LightningOrbActive),
+                typeof(LightningOrbHit),
+                typeof(LightningOrbEvolutionState),
+                typeof(LocalTransform));
+
+            em.SetComponentEnabled<LightningOrbActive>(orb, false);
+            em.SetComponentData(orb, new LightningOrb { Owner = player });
+            return orb;
+        }
+
+        private static void DeactivateShield(EntityManager em, Entity player)
+        {
+            var pool = em.GetBuffer<LightningOrbReference>(player, true);
+            
+            foreach (var reference in pool)
+                SetOrbActive(em, reference.Value, false);
+
+            var orbit = em.GetComponentData<LightningShieldOrbitState>(player);
+            orbit.Initialized = false;
+            em.SetComponentData(player, orbit);
+        }
+
+        private static void UpdateAbilityState(EntityManager em, Entity player, int abilityIndex)
+        {
+            var abilities = em.GetBuffer<AbilityState>(player);
+            AbilityState ability = abilities[abilityIndex];
+            ability.CooldownDuration = 1f;
+            ability.CooldownRemaining = 0f;
             abilities[abilityIndex] = ability;
-        }
-
-        private float2 GetOrbitPosition(float2 center, double baseAngle, int index, int count, float radius)
-        {
-            double angle = baseAngle + TWO_PI * index / count;
-
-            return center + new float2((float)Math.Cos(angle), (float)Math.Sin(angle)) * radius;
-        }
-
-        private void EnsurePoolCapacity(EntityManager entityManager, Entity player, int requiredCount)
-        {
-            int existingCount = entityManager.GetBuffer<LightningOrbReference>(player).Length;
-
-            while (existingCount < requiredCount)
-            {
-                Entity orb = entityManager.CreateEntity(
-                    typeof(LightningOrb),
-                    typeof(LightningOrbActive),
-                    typeof(LightningOrbHit),
-                    typeof(LocalTransform));
-
-                entityManager.SetComponentEnabled<LightningOrbActive>(orb, false);
-                entityManager.SetComponentData(orb, new LightningOrb { Owner = player });
-                entityManager.GetBuffer<LightningOrbReference>(player).Add(new LightningOrbReference { Value = orb });
-
-                existingCount++;
-            }
-        }
-
-        private void DeactivateAll(EntityManager entityManager, Entity player)
-        {
-            DynamicBuffer<LightningOrbReference> pool = entityManager.GetBuffer<LightningOrbReference>(player);
-
-            for (int i = 0; i < pool.Length; i++)
-            {
-                Entity orb = pool[i].Value;
-
-                if (entityManager.IsComponentEnabled<LightningOrbActive>(orb)) 
-                    entityManager.SetComponentEnabled<LightningOrbActive>(orb, false);
-            }
         }
     }
 }

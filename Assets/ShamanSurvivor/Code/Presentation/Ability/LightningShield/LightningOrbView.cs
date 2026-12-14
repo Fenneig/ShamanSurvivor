@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using ShamanSurvivor.Shared;
 
 namespace ShamanSurvivor.Presentation
 {
@@ -38,6 +39,12 @@ namespace ShamanSurvivor.Presentation
         [SerializeField] private float _sparkBlinkChancePerSecond = 1.5f;
         [SerializeField] private float _sparkBlinkDuration = 0.08f;
         [SerializeField, Range(0f, 1f)] private float _sparkAlpha = 0.85f;
+
+        [Header("Evolution")]
+        [SerializeField] private Color _barrierTint = new(0.65f, 0.8f, 1f, 1f);
+        [SerializeField] private Color _dischargeTint = new(0.8f, 0.95f, 1f, 1f);
+        [SerializeField] private Color _overloadTint = new(1f, 0.85f, 0.55f, 1f);
+        [SerializeField, Min(0f)] private float _chargeGlowScale = 0.35f;
 
         private float _diameter;
         private float _time;
@@ -110,6 +117,47 @@ namespace ShamanSurvivor.Presentation
             UpdateRotation(deltaTime);
             UpdateElectricity(deltaTime);
             UpdateSpark(deltaTime);
+        }
+
+        public void ApplyEvolution(EvolutionId evolution, float charge)
+        {
+            charge = Mathf.Clamp01(charge);
+            Color tint = Color.white;
+            switch (evolution)
+            {
+                case EvolutionId.LightningShield_ElectricBarrier:
+                    tint = _barrierTint;
+                    break;
+                case EvolutionId.LightningShield_OrbitalDischarge:
+                    tint = _dischargeTint;
+                    break;
+                case EvolutionId.LightningShield_ShieldOverload:
+                    tint = Color.Lerp(Color.white, _overloadTint, charge);
+                    break;
+            }
+
+            ApplyTint(_core, _coreBaseColor, tint);
+            if (_glow != null)
+            {
+                ApplyTint(_glow, _glow.color, tint);
+                if (evolution == EvolutionId.LightningShield_ShieldOverload)
+                {
+                    _glow.transform.localScale *= 1f + charge * _chargeGlowScale;
+                    Color glow = _glow.color;
+                    glow.a = Mathf.Lerp(glow.a, 1f, charge);
+                    _glow.color = glow;
+                }
+            }
+            if (_electricity != null)
+                ApplyTint(_electricity, _electricity.color, tint);
+        }
+
+        private static void ApplyTint(SpriteRenderer renderer, Color source, Color tint)
+        {
+            if (renderer == null)
+                return;
+
+            renderer.color = new Color(source.r * tint.r, source.g * tint.g, source.b * tint.b, source.a);
         }
 
         public void Hide()
@@ -201,6 +249,9 @@ namespace ShamanSurvivor.Presentation
 
                 return;
             }
+
+            if (deltaTime <= 0f)
+                return;
 
             float chance = _sparkBlinkChancePerSecond * deltaTime;
 

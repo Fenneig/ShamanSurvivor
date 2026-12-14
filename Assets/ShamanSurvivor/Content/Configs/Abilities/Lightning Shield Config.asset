@@ -21,3 +21,10 @@ MonoBehaviour:
   OrbitRadius: 2
   BaseOrbCount: 1
   OrbHitRadius: 0.4
+  BarrierOrbMultiplier: 2
+  DischargeInterval: 1
+  DischargeDamageMultiplier: 2
+  DischargeRange: 8
+  OverloadHits: 5
+  OverloadDamageMultiplier: 1.5
+  OverloadRadius: 1.5

@@ -9,6 +9,14 @@ namespace ShamanSurvivor.Runtime
         public float OrbitRadius;
         public float OrbHitRadius;
         public int BaseOrbCount;
+
+        public int BarrierOrbMultiplier;
+        public float DischargeInterval;
+        public float DischargeDamageMultiplier;
+        public float DischargeRange;
+        public int OverloadHits;
+        public float OverloadDamageMultiplier;
+        public float OverloadRadius;
     }
 
     public struct LightningShieldOrbitState : IComponentData
@@ -50,6 +58,14 @@ namespace ShamanSurvivor.Runtime
 
         public float Damage;
         public DamageElement Element;
+        public EvolutionId Evolution;
+    }
+
+    public struct LightningOrbEvolutionState : IComponentData
+    {
+        public EvolutionId Evolution;
+        public float DischargeRemaining;
+        public int ContactHits;
     }
 
     [InternalBufferCapacity(8)]

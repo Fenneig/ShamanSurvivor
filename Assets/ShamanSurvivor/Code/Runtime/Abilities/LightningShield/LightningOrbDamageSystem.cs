@@ -1,4 +1,5 @@
 ﻿using System;
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -12,10 +13,15 @@ namespace ShamanSurvivor.Runtime
     public partial struct LightningOrbDamageSystem : ISystem
     {
         private const double TWO_PI = Math.PI * 2.0;
+        private EntityQuery _visualEventsQuery;
 
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<LightningOrb>();
+            state.RequireForUpdate<LightningShieldDefinition>();
+            _visualEventsQuery = state.GetEntityQuery(
+                ComponentType.ReadOnly<PresentationEventQueueTag>(),
+                ComponentType.ReadWrite<LightningShieldVisualEvent>());
         }
 
         [BurstCompile]
@@ -24,17 +30,30 @@ namespace ShamanSurvivor.Runtime
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle).Complete();
+            state.EntityManager.CompleteDependencyBeforeRW<Dead>();
+            state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
             var grid = gridSystem.Grid.AsReadOnly();
+            var settings = SystemAPI.GetSingleton<LightningShieldDefinition>();
+            float dt = SystemAPI.Time.DeltaTime;
+            DynamicBuffer<LightningShieldVisualEvent> events = default;
+            
+            if (_visualEventsQuery.CalculateEntityCount() == 1)
+                events = state.EntityManager.GetBuffer<LightningShieldVisualEvent>(_visualEventsQuery.GetSingletonEntity());
+            
             ComponentLookup<Health> healthLookup = SystemAPI.GetComponentLookup<Health>(true);
             BufferLookup<DamageEvent> damageLookup = SystemAPI.GetBufferLookup<DamageEvent>();
             ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>();
 
             using NativeList<EnemySpatialEntry> targets = new(Allocator.Temp);
 
-            foreach (var (orbRef, hits)in SystemAPI.Query<RefRO<LightningOrb>, DynamicBuffer<LightningOrbHit>>()
+            using NativeList<EnemySpatialEntry> evolutionTargets = new(Allocator.Temp);
+
+            foreach (var (orbRef, hits, evolutionRef) in SystemAPI.Query<RefRO<LightningOrb>, DynamicBuffer<LightningOrbHit>, RefRW<LightningOrbEvolutionState>>()
                          .WithAll<LightningOrbActive>())
             {
                 LightningOrb orb = orbRef.ValueRO;
+                var evolution = evolutionRef.ValueRO;
+                LightningOrbEvolutionUtility.Initialize(ref evolution, orb.Evolution, settings);
 
                 DynamicBuffer<LightningOrbHit> history = hits;
 
@@ -59,6 +78,7 @@ namespace ShamanSurvivor.Runtime
                     float2 start = GetPosition(orb, t0);
                     float2 end = GetPosition(orb, t1);
 
+                    targets.Clear();
                     SpatialQuery.CollectSegmentHits(grid, start, end, orb.HitRadius, targets);
 
                     double hitAngle = orb.FromAngle + angleDelta * t1;
@@ -67,7 +87,7 @@ namespace ShamanSurvivor.Runtime
                     {
                         Entity target = targets[i].Entity;
 
-                        if (WasHitRecently(history, target, hitAngle))
+                        if (!deadLookup.HasComponent(target) || WasHitRecently(history, target, hitAngle))
                             continue;
 
                         bool applied = DamageUtility.TryAddDamage(target, ref healthLookup, ref damageLookup, ref deadLookup,
@@ -86,8 +106,18 @@ namespace ShamanSurvivor.Runtime
                             Target = target,
                             LastHitAngle = hitAngle
                         });
+
+                        if (orb.Evolution == EvolutionId.LightningShield_ShieldOverload)
+                            LightningOrbEvolutionUtility.OnContact(ref evolution, orb, end, settings, grid,
+                                evolutionTargets, ref healthLookup, ref damageLookup, ref deadLookup, events);
                     }
                 }
+
+                if (orb.Evolution == EvolutionId.LightningShield_OrbitalDischarge)
+                    LightningOrbEvolutionUtility.UpdateDischarge(ref evolution, orb, GetPosition(orb, 1f), dt,
+                        settings, grid, evolutionTargets, ref healthLookup, ref damageLookup, ref deadLookup, events);
+
+                evolutionRef.ValueRW = evolution;
             }
         }
 

@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 7ce9565756a52164c8000ef88eadcfb1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c460d35642f4c614f92efe747bff0886, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 2.56, y: 2.56}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -355,6 +355,10 @@ MonoBehaviour:
   _sparkBlinkChancePerSecond: 1.5
   _sparkBlinkDuration: 0.08
   _sparkAlpha: 0.85
+  _barrierTint: {r: 0.65, g: 0.8, b: 1, a: 1}
+  _dischargeTint: {r: 0.8, g: 0.95, b: 1, a: 1}
+  _overloadTint: {r: 1, g: 0.85, b: 0.55, a: 1}
+  _chargeGlowScale: 0.35
 --- !u!1 &7652625827038613534
 GameObject:
   m_ObjectHideFlags: 0

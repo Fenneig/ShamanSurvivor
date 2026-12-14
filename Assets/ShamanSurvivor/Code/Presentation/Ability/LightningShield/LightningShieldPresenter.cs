@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Shared;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
@@ -26,6 +27,8 @@ namespace ShamanSurvivor.Presentation
         private World _world;
         private EntityManager _entityManager;
         private EntityQuery _orbQuery;
+        private EntityQuery _settingsQuery;
+        private EntityQuery _flowQuery;
 
         private void Awake()
         {
@@ -42,13 +45,14 @@ namespace ShamanSurvivor.Presentation
 
         private void LateUpdate()
         {
-            if (!TryInitialize())
+            if (_orbPrefab == null || !TryInitialize())
             {
                 ReleaseAll();
                 return;
             }
 
-            float deltaTime = Time.deltaTime;
+            float deltaTime = IsPlaying() ? Time.deltaTime : 0f;
+            int overloadHits = GetOverloadHits();
 
             _seen.Clear();
 
@@ -66,6 +70,7 @@ namespace ShamanSurvivor.Presentation
 
                 view.Show(position, diameter, _zPosition);
                 view.Tick(deltaTime);
+                view.ApplyEvolution(orb.Evolution, GetCharge(entity, orb, overloadHits));
 
                 _seen.Add(entity);
             }
@@ -96,7 +101,33 @@ namespace ShamanSurvivor.Presentation
                 ComponentType.ReadOnly<LightningOrbActive>(),
                 ComponentType.ReadOnly<LocalTransform>());
 
+            _settingsQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<LightningShieldDefinition>());
+            _flowQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<GameFlowState>());
             return true;
+        }
+
+        private bool IsPlaying()
+        {
+            return _flowQuery.CalculateEntityCount() != 1 ||
+                   _entityManager.GetComponentData<GameFlowState>(_flowQuery.GetSingletonEntity()).Phase == GamePhase.Playing;
+        }
+
+        private int GetOverloadHits()
+        {
+            if (_settingsQuery.CalculateEntityCount() != 1)
+                return 1;
+
+            return Mathf.Max(1, _entityManager.GetComponentData<LightningShieldDefinition>(_settingsQuery.GetSingletonEntity()).OverloadHits);
+        }
+
+        private float GetCharge(Entity entity, LightningOrb orb, int overloadHits)
+        {
+            if (orb.Evolution != EvolutionId.LightningShield_ShieldOverload ||
+                !_entityManager.HasComponent<LightningOrbEvolutionState>(entity))
+                return 0f;
+
+            var state = _entityManager.GetComponentData<LightningOrbEvolutionState>(entity);
+            return state.Evolution == orb.Evolution ? Mathf.Clamp01((float)state.ContactHits / overloadHits) : 0f;
         }
 
         private LightningOrbView GetOrCreate(Entity entity)

@@ -11,6 +11,9 @@
         EarthWave_StoneWall = 601,
         TidalAura_OceanStorm = 701,
         TidalAura_TidalWave = 702,
-        TidalAura_DeepPressure = 703
+        TidalAura_DeepPressure = 703,
+        LightningShield_ElectricBarrier = 801,
+        LightningShield_OrbitalDischarge = 802,
+        LightningShield_ShieldOverload = 803
     }
 }

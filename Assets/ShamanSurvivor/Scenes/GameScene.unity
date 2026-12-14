@@ -3444,6 +3444,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1809436291}
   - component: {fileID: 1809436292}
+  - component: {fileID: 1809436293}
   m_Layer: 0
   m_Name: LigtningShieldPresenter
   m_TagString: Untagged
@@ -3483,6 +3484,22 @@ MonoBehaviour:
   _prewarmCount: 6
   _zPosition: -0.15
   _diameterMultiplierFromHitRadius: 2
+--- !u!114 &1809436293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1809436290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50bf79c5c6c2409199b34ed40f546132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.LightningShieldEffectPresenter
+  _prefab: {fileID: 951213402509684682, guid: 9d7bff13d71af284c9aabf2ef3cbc5ed, type: 3}
+  _prewarmCount: 8
+  _maxActive: 64
+  _zPosition: -0.25
 --- !u!1 &1849823611
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
 using ShamanSurvivor.Shared;
@@ -13,7 +14,6 @@ namespace ShamanSurvivor.Authoring
         [SerializeField] private bool _evolutionEnabled = true;
         [SerializeField] private bool _evolutionRequireCurrency = false;
         [SerializeField, Min(1)] private int _evolutionCurrencyCost = 1;
-        [SerializeField] private AbilityEvolutionDefinition[] _evolutionDefinitions;
 
         private class Baker : Baker<AbilityCatalogAuthoring>
         {
@@ -38,7 +38,10 @@ namespace ShamanSurvivor.Authoring
                     CurrencyCost = authoring._evolutionCurrencyCost
                 });
 
-                BakeEvolutions(authoring, evolutions);
+                BakeEvolutions(authoring._config, evolutions);
+
+                if (authoring._config.Abilities == null)
+                    return;
 
                 foreach (AbilityConfig config in authoring._config.Abilities)
                 {
@@ -61,25 +64,56 @@ namespace ShamanSurvivor.Authoring
                 }
             }
 
-            private static void BakeEvolutions(AbilityCatalogAuthoring authoring,
+            private void BakeEvolutions(AbilityCatalogConfig config,
                 DynamicBuffer<AbilityEvolutionDefinition> evolutions)
             {
-                if (authoring._config.EvolvableAbilities == null || authoring._evolutionDefinitions == null)
+                LevelUpCardCatalog cardCatalog = config.CardCatalog;
+                if (cardCatalog == null)
+                {
+                    Debug.LogWarning("[AbilityCatalogAuthoring] Assign Card Catalog in AbilityCatalogConfig.");
+                    return;
+                }
+
+                DependsOn(cardCatalog);
+                foreach (AbilityCardConfig card in cardCatalog.Abilities)
+                {
+                    if (card != null)
+                        DependsOn(card);
+                }
+
+                if (config.Abilities == null)
                     return;
 
-                foreach (var definition in authoring._evolutionDefinitions)
+                var added = new HashSet<(AbilityId, EvolutionId)>();
+                foreach (AbilityConfig ability in config.Abilities)
                 {
-                    if (definition.Evolution == EvolutionId.None)
+                    if (ability == null || !cardCatalog.TryGetAbility(ability.Ability, out var card))
                         continue;
 
-                    foreach (AbilityId ability in authoring._config.EvolvableAbilities)
-                    {
-                        if (ability != definition.Ability)
-                            continue;
+                    BakeAbilityEvolutions(card, evolutions, added);
+                }
+            }
 
-                        evolutions.Add(definition);
-                        break;
-                    }
+            private static void BakeAbilityEvolutions(AbilityCardConfig card,
+                DynamicBuffer<AbilityEvolutionDefinition> evolutions,
+                HashSet<(AbilityId, EvolutionId)> added)
+            {
+                if (card.Evolutions == null)
+                    return;
+
+                foreach (var entry in card.Evolutions)
+                {
+                    if (entry == null || entry.Evolution == EvolutionId.None)
+                        continue;
+
+                    if (!added.Add((card.Ability, entry.Evolution)))
+                        continue;
+
+                    evolutions.Add(new AbilityEvolutionDefinition
+                    {
+                        Ability = card.Ability,
+                        Evolution = entry.Evolution
+                    });
                 }
             }
         }
