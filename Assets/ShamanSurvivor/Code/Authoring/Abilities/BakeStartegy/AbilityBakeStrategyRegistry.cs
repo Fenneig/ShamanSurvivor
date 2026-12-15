@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Configs;
+using ShamanSurvivor.Configs;
 using Unity.Entities;
 
 namespace ShamanSurvivor.Authoring
@@ -11,6 +11,7 @@ namespace ShamanSurvivor.Authoring
 
             new LightningBakeStrategy(),
             new LavaEruptionBakeStrategy(),
+            new LavaEvolutionBakeStrategy(),
             new ChainLightningBakeStrategy(),
             new EarthquakeBakeStrategy(),
             new LightningShieldBakeStrategy(),

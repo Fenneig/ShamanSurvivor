@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ShamanSurvivor.Configs
 {
@@ -16,7 +16,10 @@ namespace ShamanSurvivor.Configs
         public float BurnTickInterval = .5f;
         [Min(0)]
         public float BurnDuration = 3f;
-        [Header("Evolution: ")]
+        [Header("Evolution: Lava Pool")]
         public LavaPoolSettings LavaPool;
+
+        [Header("Evolutions: Repeat Eruption and Hellfire")]
+        public LavaEvolutionSettings Evolutions = new();
     }
 }

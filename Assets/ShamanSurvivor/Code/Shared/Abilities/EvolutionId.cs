@@ -1,10 +1,12 @@
-﻿namespace ShamanSurvivor.Shared
+namespace ShamanSurvivor.Shared
 {
     public enum EvolutionId : ushort
     {
         None = 0,
         Lightning_ThunderVolley = 101,
         LavaEruption_LavaPool = 201,
+        LavaEruption_RepeatEruption = 202,
+        LavaEruption_Hellfire = 203,
         ChainLightning_LightningRod = 301,
         WaterWave_ReturnWave = 401,
         Earthquake_Epicenter = 501,

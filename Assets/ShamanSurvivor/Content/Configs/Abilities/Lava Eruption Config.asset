@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lava Eruption Config
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.LavaEruptionConfig
   Ability: 1
-  Damage: 3
+  Damage: 1
   DamageElement: 2
   Range: 8
   AttackInterval: 2
@@ -23,6 +23,11 @@ MonoBehaviour:
   ProjectileLifetime: 8
   BurningTargetDamageMultiplier: 1
   ExplosionRadius: 1.5
-  BurnDamagePerTick: 2
+  BurnDamagePerTick: 1
   BurnTickInterval: 0.5
   BurnDuration: 3
+  LavaPool:
+    PoolRadius: 1.5
+    PoolDuration: 3
+    PoolTickInterval: 0.5
+    PoolDamagePerTick: 5
