@@ -1,8 +1,9 @@
-﻿using Unity.Entities;
+using Unity.Entities;
 
 namespace ShamanSurvivor.Runtime
 {
     [UpdateInGroup(typeof(GameCombatSystemGroup))]
+    [UpdateBefore(typeof(DamageApplySystem))]
     public partial struct DirectImpactSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -13,6 +14,10 @@ namespace ShamanSurvivor.Runtime
         public void OnUpdate(ref SystemState state)
         {
             EntityCommandBuffer ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>().CreateCommandBuffer(state.WorldUnmanaged);
+            state.Dependency.Complete();
+            state.EntityManager.CompleteDependencyBeforeRW<Dead>();
+            state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
+            state.EntityManager.CompleteDependencyBeforeRO<Health>();
             ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>();
             ComponentLookup<Health> healthLookup = SystemAPI.GetComponentLookup<Health>(true);
             BufferLookup<DamageEvent> damageLookup = SystemAPI.GetBufferLookup<DamageEvent>();
@@ -25,7 +30,8 @@ namespace ShamanSurvivor.Runtime
                              RefRO<ProjectileHitEvent>,
                              RefRO<ProjectileModifierSnapshot>>()
                          .WithEntityAccess()
-                         .WithAll<DirectImpact>())
+                         .WithAll<DirectImpact>()
+                         .WithNone<LightningOverloadSnapshot, PiercingProjectile>())
             {
                 Entity target = hit.ValueRO.Target;
 
@@ -46,7 +52,7 @@ namespace ShamanSurvivor.Runtime
                         Amount = finalDamage,
                         Element = projectile.ValueRO.Element
                     });
-                
+
                 ecb.DestroyEntity(entity);
             }
         }

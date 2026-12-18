@@ -1,4 +1,5 @@
-﻿using Unity.Entities;
+using ShamanSurvivor.Shared;
+using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -18,7 +19,7 @@ namespace ShamanSurvivor.Runtime
             transform.Position = origin;
             float angle = math.atan2(volley.Direction.y, volley.Direction.x);
             transform.Rotation = math.mul(quaternion.RotateZ(angle), prefabTransform.Rotation);
-            ecb.SetComponent(entity, transform);
+            entity.Set(ecb, transform);
 
             ecb.SetComponent(entity, new Projectile
             {
@@ -31,6 +32,11 @@ namespace ShamanSurvivor.Runtime
             });
 
             ecb.SetComponent(entity, volley.Modifiers);
+            ecb.AddComponent(entity, new ProjectileVisual
+            {
+                Ability = AbilityId.Lightning,
+                Evolution = EvolutionId.Lightning_ThunderVolley
+            });
         }
     }
 }

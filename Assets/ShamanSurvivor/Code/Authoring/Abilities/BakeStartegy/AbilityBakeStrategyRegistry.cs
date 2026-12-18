@@ -10,6 +10,7 @@ namespace ShamanSurvivor.Authoring
             new ProjectileAbilityBakeStrategy(),
 
             new LightningBakeStrategy(),
+            new LightningEvolutionBakeStrategy(),
             new LavaEruptionBakeStrategy(),
             new LavaEvolutionBakeStrategy(),
             new ChainLightningBakeStrategy(),

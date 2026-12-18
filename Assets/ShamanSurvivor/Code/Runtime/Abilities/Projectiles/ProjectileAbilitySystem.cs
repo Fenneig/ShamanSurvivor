@@ -32,11 +32,15 @@ namespace ShamanSurvivor.Runtime
             DynamicBuffer<EvolvedAbility> evolvedAbilities = SystemAPI.GetBuffer<EvolvedAbility>(player);
 
             Entity catalogEntity = SystemAPI.GetSingletonEntity<AbilityCatalogTag>();
+            bool hasVolley = SystemAPI.HasComponent<LightningVolleyDefinition>(catalogEntity);
             LightningVolleyDefinition volleyConfig = default;
-            
-            if (SystemAPI.HasComponent<LightningVolleyDefinition>(catalogEntity))
+            if (hasVolley)
                 volleyConfig = SystemAPI.GetComponent<LightningVolleyDefinition>(catalogEntity);
-            
+
+            LightningEvolutionDefinition lightningSettings = LightningEvolutionDefinition.Default;
+            if (SystemAPI.HasComponent<LightningEvolutionDefinition>(catalogEntity))
+                lightningSettings = SystemAPI.GetComponent<LightningEvolutionDefinition>(catalogEntity);
+
             StoneWallDefinition wallDefinition = default;
             bool hasWallDefinition = SystemAPI.HasComponent<StoneWallDefinition>(catalogEntity);
             if (hasWallDefinition)
@@ -47,7 +51,7 @@ namespace ShamanSurvivor.Runtime
 
             EntityCommandBuffer ecb = SystemAPI.GetSingleton<BeginInitializationEntityCommandBufferSystem.Singleton>()
                 .CreateCommandBuffer(state.WorldUnmanaged);
-            
+
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             gridSystem.BuildHandle.Complete();
@@ -57,12 +61,12 @@ namespace ShamanSurvivor.Runtime
             for (int i = 0; i < abilities.Length; i++)
             {
                 AbilityState ability = abilities[i];
-                
+
                 if (!TryGetProjectileDefinition(projectileDefinitions, ability.Ability, out ProjectileAbilityDefinition projectileDefinition))
                     continue;
                 if (!TryGetDefinition(definitions, ability.Ability, out AbilityDefinition definition))
                     continue;
-                
+
                 ability.CooldownRemaining -= deltaTime;
 
                 if (ability.CooldownRemaining > 0f)
@@ -75,7 +79,7 @@ namespace ShamanSurvivor.Runtime
                 int projectileCount = 1 + (int)quantityBonus;
                 using NativeList<EnemySpatialEntry> targets = new NativeList<EnemySpatialEntry>(projectileCount, Allocator.Temp);
                 SpatialQuery.CollectNearest(grid, playerPosition.xy, definition.Range, projectileCount, targets);
-                
+
                 if (targets.Count == 0)
                 {
                     abilities[i] = ability;
@@ -84,20 +88,20 @@ namespace ShamanSurvivor.Runtime
 
                 float frequencyBonus = UpgradeProgressUtility.GetBonus(upgrades, ability.Ability, UpgradeKey.Frequency);
                 float cooldownDuration = definition.AttackInterval / (1f + frequencyBonus);
-                
-                bool isLightningVolley = definition.Ability == AbilityId.Lightning && AbilityEvolutionUtility.IsEvolved(evolvedAbilities, AbilityId.Lightning);
 
-                if (isLightningVolley)
+                EvolutionId evolution = AbilityEvolutionUtility.GetEvolution(evolvedAbilities, definition.Ability);
+                if (hasVolley && evolution == EvolutionId.Lightning_ThunderVolley)
+                {
                     FireLightningVolleys(player, playerPosition, definition, projectileDefinition,
                         upgrades, ecb, targets, projectileCount, cooldownDuration, in volleyConfig, ref state);
+                }
                 else
                 {
-                    bool isStoneWall = hasWallDefinition && definition.Ability == AbilityId.EarthWave &&
-                        AbilityEvolutionUtility.IsEvolved(evolvedAbilities, AbilityId.EarthWave);
-                    Fire(player, playerPosition, definition, projectileDefinition,
-                        upgrades, ecb, targets, projectileCount, isStoneWall, in wallDefinition, ref state);
+                    bool isStoneWall = hasWallDefinition && evolution == EvolutionId.EarthWave_StoneWall;
+                    Fire(player, playerPosition, definition, projectileDefinition, upgrades, ecb, targets,
+                        projectileCount, isStoneWall, in wallDefinition, evolution, in lightningSettings, ref state);
                 }
-                
+
                 ability.CooldownRemaining = cooldownDuration;
                 ability.CooldownDuration = cooldownDuration;
                 abilities[i] = ability;
@@ -119,13 +123,7 @@ namespace ShamanSurvivor.Runtime
         {
             LocalTransform prefabTransform = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab);
 
-            ProjectileModifierSnapshot snapshot = new ProjectileModifierSnapshot
-            {
-                SizeMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Size),
-                DurationMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Duration),
-                EffectStrengthMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.EffectStrength),
-                DamageMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Damage)
-            };
+            ProjectileModifierSnapshot snapshot = GetModifiers(upgrades, definition.Ability);
 
             int shotsPerVolley = math.max(1, volleyDefinition.ProjectilesPerVolley);
             float totalVolleyDuration = cooldownDuration * math.max(0.01f, volleyDefinition.VolleyDurationAsCooldownFraction);
@@ -165,47 +163,30 @@ namespace ShamanSurvivor.Runtime
             }
         }
 
-        private void Fire(Entity player, 
-            float3 playerPosition, 
-            in AbilityDefinition definition,
-            in  ProjectileAbilityDefinition projectileDefinition, 
-            DynamicBuffer<UpgradeProgress> upgrades,
-            EntityCommandBuffer ecb,
-            NativeList<EnemySpatialEntry> targets,
-            int projectileCount,
-            bool isStoneWall,
-            in StoneWallDefinition wallDefinition,
-            ref SystemState state)
+        private void Fire(Entity player, float3 playerPosition, in AbilityDefinition definition,
+            in ProjectileAbilityDefinition projectileDefinition, DynamicBuffer<UpgradeProgress> upgrades,
+            EntityCommandBuffer ecb, NativeList<EnemySpatialEntry> targets, int projectileCount,
+            bool isStoneWall, in StoneWallDefinition wallDefinition, EvolutionId evolution,
+            in LightningEvolutionDefinition lightningSettings, ref SystemState state)
         {
-            LocalTransform projectileTransform = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab);
-            float damageBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Damage);
-            float sizeBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Size);
-            float durationBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.Duration);
-            float effectBonus = UpgradeProgressUtility.GetBonus(upgrades, definition.Ability, UpgradeKey.EffectStrength);
-            
-            projectileTransform.Position = playerPosition;
+            Entity prefab = projectileDefinition.ProjectilePrefab;
+            if (evolution == EvolutionId.Lightning_PiercingLightning &&
+                lightningSettings.PiercingProjectilePrefab != Entity.Null)
+                prefab = lightningSettings.PiercingProjectilePrefab;
+
+            LocalTransform prefabTransform = SystemAPI.GetComponent<LocalTransform>(prefab);
+            ProjectileModifierSnapshot snapshot = GetModifiers(upgrades, definition.Ability);
 
             for (int i = 0; i < projectileCount; i++)
             {
-                Entity projectile = ecb.Instantiate(projectileDefinition.ProjectilePrefab);
+                float2 direction = GetDirection(playerPosition.xy, targets[i % targets.Length].Position);
+                Entity entity = ecb.Instantiate(prefab);
+                SetSpawnTransform(ecb, entity, prefabTransform, playerPosition, direction);
+
                 if (isStoneWall)
-                {
-                    ecb.AddComponent(projectile, new StoneWallSnapshot
-                    {
-                        Duration = wallDefinition.Duration * math.max(0.01f, 1f + durationBonus),
-                        WidthMultiplier = wallDefinition.WidthMultiplier,
-                        Thickness = wallDefinition.Thickness
-                    });
-                }
-                quaternion prefabRotation = SystemAPI.GetComponent<LocalTransform>(projectileDefinition.ProjectilePrefab).Rotation;
-                float2 direction = math.normalizesafe(targets[i % targets.Length].Position - playerPosition.xy);
-                float angle = math.atan2(direction.y, direction.x);
-                quaternion directionRotation = quaternion.RotateZ(angle);
-                projectileTransform.Rotation = math.mul(directionRotation, prefabRotation);
-                
-                projectile.Set(ecb, projectileTransform);
-                
-                ecb.SetComponent(projectile, new Projectile
+                    AddStoneWall(ecb, entity, wallDefinition, snapshot.DurationMultiplier);
+
+                Projectile projectile = new Projectile
                 {
                     Source = player,
                     Direction = direction,
@@ -213,16 +194,53 @@ namespace ShamanSurvivor.Runtime
                     Damage = definition.Damage,
                     RemainingLifetime = projectileDefinition.ProjectileLifetime,
                     Element = definition.DamageElement
-                });
+                };
 
-                ecb.SetComponent(projectile, new ProjectileModifierSnapshot
+                if (definition.Ability == AbilityId.Lightning)
                 {
-                    SizeMultiplier = 1f + sizeBonus,
-                    DurationMultiplier = 1f + durationBonus,
-                    EffectStrengthMultiplier = 1f + effectBonus,
-                    DamageMultiplier = 1f + damageBonus
-                });
+                    LightningEvolutionSpawnUtility.Apply(ecb, entity, evolution, lightningSettings, ref projectile);
+                    ecb.AddComponent(entity, new ProjectileVisual { Ability = definition.Ability, Evolution = evolution });
+                }
+
+                ecb.SetComponent(entity, projectile);
+                ecb.SetComponent(entity, snapshot);
             }
+        }
+
+        private static ProjectileModifierSnapshot GetModifiers(DynamicBuffer<UpgradeProgress> upgrades, AbilityId ability)
+        {
+            return new ProjectileModifierSnapshot
+            {
+                SizeMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, ability, UpgradeKey.Size),
+                DurationMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, ability, UpgradeKey.Duration),
+                EffectStrengthMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, ability, UpgradeKey.EffectStrength),
+                DamageMultiplier = 1f + UpgradeProgressUtility.GetBonus(upgrades, ability, UpgradeKey.Damage)
+            };
+        }
+
+        private static float2 GetDirection(float2 origin, float2 target)
+        {
+            return math.normalizesafe(target - origin, new float2(1f, 0f));
+        }
+
+        private static void SetSpawnTransform(EntityCommandBuffer ecb, Entity entity,
+            LocalTransform transform, float3 origin, float2 direction)
+        {
+            transform.Position = origin;
+            float angle = math.atan2(direction.y, direction.x);
+            transform.Rotation = math.mul(quaternion.RotateZ(angle), transform.Rotation);
+            entity.Set(ecb, transform);
+        }
+
+        private static void AddStoneWall(EntityCommandBuffer ecb, Entity entity,
+            in StoneWallDefinition definition, float durationMultiplier)
+        {
+            ecb.AddComponent(entity, new StoneWallSnapshot
+            {
+                Duration = definition.Duration * math.max(0.01f, durationMultiplier),
+                WidthMultiplier = definition.WidthMultiplier,
+                Thickness = definition.Thickness
+            });
         }
 
         private bool TryGetDefinition(DynamicBuffer<AbilityDefinition> definitions, AbilityId ability, out AbilityDefinition abilityDefinition)
@@ -235,11 +253,11 @@ namespace ShamanSurvivor.Runtime
                     return true;
                 }
             }
-            
+
             abilityDefinition = default;
             return false;
         }
-        
+
         private bool TryGetProjectileDefinition(DynamicBuffer<ProjectileAbilityDefinition> definitions, AbilityId ability, out ProjectileAbilityDefinition abilityDefinition)
         {
             foreach (var definition in definitions)
@@ -250,7 +268,7 @@ namespace ShamanSurvivor.Runtime
                     return true;
                 }
             }
-            
+
             abilityDefinition = default;
             return false;
         }

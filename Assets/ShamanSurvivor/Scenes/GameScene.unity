@@ -764,6 +764,55 @@ MonoBehaviour:
   _viewPrefab: {fileID: 1589699017907910828, guid: 4c2ab5b2fda933d4189f15a11ded295e, type: 3}
   _prewarmCount: 8
   _zPosition: -0.2
+--- !u!1 &320666621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 320666622}
+  - component: {fileID: 320666623}
+  m_Layer: 0
+  m_Name: LightningImpactPresenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &320666622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 320666621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 757516665}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &320666623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 320666621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00942d3c2fb3d204eb9d3004c26693ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.LightningImpactPresenter
+  _piercingHitPrefab: {fileID: 4662406531626462064, guid: 37826a339993a2c479fce705bf224e41, type: 3}
+  _overloadPrefab: {fileID: 4662406531626462064, guid: 7dfada8bee8f2f54185c6823ac1f3d5f, type: 3}
+  _prewarmPerPrefab: 8
+  _maxActive: 64
+  _zPosition: -0.25
 --- !u!1 &338960045
 GameObject:
   m_ObjectHideFlags: 0
@@ -1390,6 +1439,7 @@ Transform:
   - {fileID: 1086963820}
   - {fileID: 1251723121}
   - {fileID: 1283311217}
+  - {fileID: 320666622}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &775090784
@@ -2141,6 +2191,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.LavaImpactPresenter
   _prefab: {fileID: 5063521874329136981, guid: b5f70f736b7beac4f8f7e8a340029641, type: 3}
+  _repeatChargePrefab: {fileID: 0}
+  _repeatBlastPrefab: {fileID: 0}
+  _hellfirePrefab: {fileID: 0}
   _prewarmCount: 16
   _maxActive: 64
   _zPosition: -0.25

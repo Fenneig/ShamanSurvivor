@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Runtime;
 using Unity.Entities;
 using UnityEngine;
 
@@ -11,12 +11,13 @@ namespace ShamanSurvivor.Authoring
             public override void Bake(PresentationEventQueueAuthoring authoring)
             {
                 Entity entity = GetEntity(TransformUsageFlags.None);
-                
+
                 AddComponent(entity, new PresentationEventQueueTag());
                 AddBuffer<ChainLightningVisualEvent>(entity);
                 AddBuffer<DamageNumberVisualEvent>(entity);
                 AddBuffer<LightningShieldVisualEvent>(entity);
                 AddBuffer<LavaImpactVisualEvent>(entity);
+                AddBuffer<LightningImpactVisualEvent>(entity);
             }
         }
     }

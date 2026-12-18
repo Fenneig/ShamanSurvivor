@@ -1,4 +1,4 @@
-﻿using Unity.Collections;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -130,7 +130,7 @@ namespace ShamanSurvivor.Runtime
                 return float2.zero;
 
             float2 correction = float2.zero;
-            
+
             GetCellBounds(position, searchRadius, out int2 minCell, out int2 maxCell);
 
             for (int y = minCell.y; y <= maxCell.y; y++)
@@ -154,11 +154,11 @@ namespace ShamanSurvivor.Runtime
 
                         if (distanceSq >= desiredDistanceSq)
                             continue;
-                        
+
                         if (distanceSq <= 0.000001f)
                         {
                             correction += GetOverlapDirection(self, neighbour.Entity) * (desiredDistance * .5f);
-                            
+
                             continue;
                         }
 
@@ -218,7 +218,7 @@ namespace ShamanSurvivor.Runtime
             }
             return hitEntity != Entity.Null;
         }
-        
+
         public static void CollectSegmentHits(NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly grid,
             float2 start, float2 end, float radius, NativeList<EnemySpatialEntry> results)
         {
@@ -304,12 +304,12 @@ namespace ShamanSurvivor.Runtime
 
                         if (normalized <= 1f) 
                             results.Add(entry);
-                        
+
                     } while (grid.TryGetNextValue(out entry, ref iterator));
                 }
             }
         }
-        
+
         public static void CollectNearest(NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly grid,
             float2 origin, float range, int maxCount, NativeList<EnemySpatialEntry> results)
         {
@@ -347,7 +347,7 @@ namespace ShamanSurvivor.Runtime
             for (int i = 0; i < nearest.Length; i++) 
                 results.Add(nearest[i].Entry);
         }
-        
+
         private static void InsertNearest(EnemySpatialEntry entry, float distanceSq, int maxCount, NativeList<NearestEntry> nearest)
         {
             int insertIndex = nearest.Length;
@@ -431,13 +431,13 @@ namespace ShamanSurvivor.Runtime
             float closestHitT = float.MaxValue;
 
             float2 radiusVector = new float2(projectileRadius);
-            
+
             float2 minPosition = math.min(start, end) - radiusVector;
             float2 maxPosition = math.max(start, end) + radiusVector;
-            
+
             int2 minCell = EnemySpatialGrid.PositionToCell(minPosition);
             int2 maxCell = EnemySpatialGrid.PositionToCell(maxPosition);
-            
+
             minCell -= new int2(1);
             maxCell += new int2(1);
 
@@ -446,7 +446,7 @@ namespace ShamanSurvivor.Runtime
                 for (int x = minCell.x; x <= maxCell.x; x++)
                 {
                     int2 cell = new int2(x, y);
-                    
+
                     if (!grid.TryGetFirstValue(cell, out EnemySpatialEntry entry, out var iterator))
                         continue;
 
@@ -454,22 +454,23 @@ namespace ShamanSurvivor.Runtime
                     {
                         if (deadLookup.HasComponent(entry.Entity) && deadLookup.IsComponentEnabled(entry.Entity))
                             continue;
-                        
+
                         float combinedRadius = projectileRadius + entry.Radius;
 
-                        if (!TrySegmentCircleHit(start, end, entry.Position, combinedRadius, out hitT))
+                        if (!TrySegmentCircleHit(start, end, entry.Position, combinedRadius, out float candidateHitT))
                             continue;
 
-                        if (hitT >= closestHitT)
+                        if (candidateHitT >= closestHitT)
                             continue;
 
-                        closestHitT = hitT;
+                        closestHitT = candidateHitT;
                         hitEntity = entry.Entity;
                     }
                     while (grid.TryGetNextValue(out entry, ref iterator));
                 }
             }
 
+            hitT = closestHitT;
             return hitEntity != Entity.Null;
         }
 
@@ -481,7 +482,7 @@ namespace ShamanSurvivor.Runtime
             float normalized = (hash & 0x00FFFFFFu) / 16777215f;
             float angle = normalized * math.PI * 2f;
             float2 direction = new float2(math.cos(angle), math.sin(angle));
-            
+
             return first.Index < second.Index
                 ? direction
                 : -direction;
@@ -493,7 +494,7 @@ namespace ShamanSurvivor.Runtime
             minCell = EnemySpatialGrid.PositionToCell(origin - radiusVector);
             maxCell = EnemySpatialGrid.PositionToCell(origin + radiusVector);
         }
-        
+
         private struct NearestEntry
         {
             public EnemySpatialEntry Entry;

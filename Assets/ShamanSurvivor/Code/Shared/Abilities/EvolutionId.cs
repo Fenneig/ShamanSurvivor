@@ -4,6 +4,8 @@ namespace ShamanSurvivor.Shared
     {
         None = 0,
         Lightning_ThunderVolley = 101,
+        Lightning_PiercingLightning = 102,
+        Lightning_Overload = 103,
         LavaEruption_LavaPool = 201,
         LavaEruption_RepeatEruption = 202,
         LavaEruption_Hellfire = 203,

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c00b552aa5e6a06499d3078e697482a0, type: 3}
+  m_Name: Projectile Visual Catalog
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.ProjectileVisualCatalog
+  _entries:
+  - Ability: 0
+    Evolution: 0
+    Prefab: {fileID: 2989623579316945236, guid: d72baca30af6097448eae2779a847bc8, type: 3}
+  - Ability: 0
+    Evolution: 101
+    Prefab: {fileID: 2989623579316945236, guid: d72baca30af6097448eae2779a847bc8, type: 3}
+  - Ability: 0
+    Evolution: 102
+    Prefab: {fileID: 2989623579316945236, guid: 325098767ec5fd34c84419a6674e4476, type: 3}
+  - Ability: 0
+    Evolution: 103
+    Prefab: {fileID: 2989623579316945236, guid: 12929df7e5765624cb501dc0a59ceff7, type: 3}

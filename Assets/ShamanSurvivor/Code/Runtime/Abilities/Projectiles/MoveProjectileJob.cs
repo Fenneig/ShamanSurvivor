@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -43,7 +43,8 @@ namespace ShamanSurvivor.Runtime
 
                 float3 position = transform.Position;
                 position.xy = hitPosition;
-                
+                transform.Position = position;
+
                 ECB.AddComponent(sortKey, entity, new ProjectileHitEvent
                 {
                     Target = hitEntity,

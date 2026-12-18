@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ShamanSurvivor.Configs
 {
@@ -7,5 +7,6 @@ namespace ShamanSurvivor.Configs
     {
         [Header("Evolutions: ")]
         public LightningVolleySettings LightningVolley;
+        public LightningEvolutionSettings Evolutions = new();
     }
 }
