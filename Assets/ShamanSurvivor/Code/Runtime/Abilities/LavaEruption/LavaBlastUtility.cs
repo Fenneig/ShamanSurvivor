@@ -4,7 +4,6 @@ using Unity.Mathematics;
 
 namespace ShamanSurvivor.Runtime
 {
-    // Main-thread combat access. All dependencies are completed before construction.
     public struct LavaDamageContext
     {
         public ComponentLookup<Health> Health;
@@ -28,21 +27,15 @@ namespace ShamanSurvivor.Runtime
             };
         }
 
-        public bool IsAlive(Entity target)
-        {
-            return Health.HasComponent(target) && Damage.HasBuffer(target) &&
-                   Dead.HasComponent(target) && !Dead.IsComponentEnabled(target);
-        }
+        public bool IsAlive(Entity target) =>
+            Health.HasComponent(target) && Damage.HasBuffer(target) &&
+            Dead.HasComponent(target) && !Dead.IsComponentEnabled(target);
 
-        public bool IsDead(Entity target)
-        {
-            return Dead.HasComponent(target) && Dead.IsComponentEnabled(target);
-        }
+        public bool IsDead(Entity target) => 
+            Dead.HasComponent(target) && Dead.IsComponentEnabled(target);
 
-        public bool IsBurning(Entity target)
-        {
-            return Burning.HasComponent(target) && Burning[target].RemainingDuration > 0f;
-        }
+        public bool IsBurning(Entity target) => 
+            Burning.HasComponent(target) && Burning[target].RemainingDuration > 0f;
 
         public void ApplyBurn(Entity target, in LavaBlast blast)
         {
@@ -60,11 +53,9 @@ namespace ShamanSurvivor.Runtime
             };
         }
 
-        public bool TryDamage(Entity target, in LavaBlast blast, float amount)
-        {
-            return DamageUtility.TryAddDamage(target, ref Health, ref Damage, ref Dead,
+        public bool TryDamage(Entity target, in LavaBlast blast, float amount) =>
+            DamageUtility.TryAddDamage(target, ref Health, ref Damage, ref Dead,
                 new DamageEvent { Source = blast.Source, Amount = amount, Element = blast.Element });
-        }
     }
 
     public static class LavaBlastUtility
@@ -85,31 +76,29 @@ namespace ShamanSurvivor.Runtime
                 if (damage.IsBurning(entity))
                     amount *= blast.BurningTargetDamageMultiplier;
 
-                // Preserve base impact semantics: ignite before potentially lethal damage.
                 damage.ApplyBurn(entity, blast);
                 damage.TryDamage(entity, blast, amount);
             }
         }
 
-        public static EntityQuery CreateEventsQuery(ref SystemState state)
-        {
-            return state.GetEntityQuery(ComponentType.ReadOnly<PresentationEventQueueTag>(),
+        public static EntityQuery CreateEventsQuery(ref SystemState state) =>
+            state.GetEntityQuery(ComponentType.ReadOnly<PresentationEventQueueTag>(),
                 ComponentType.ReadWrite<LavaImpactVisualEvent>());
-        }
 
         public static DynamicBuffer<LavaImpactVisualEvent> GetEvents(EntityManager em, EntityQuery query)
         {
             if (query.CalculateEntityCount() != 1)
                 return default;
+            
             em.CompleteDependencyBeforeRW<LavaImpactVisualEvent>();
             return em.GetBuffer<LavaImpactVisualEvent>(query.GetSingletonEntity());
         }
 
-        public static void Emit(DynamicBuffer<LavaImpactVisualEvent> events, in LavaBlast blast,
-            LavaImpactVisualKind kind, uint id = 0, float duration = 0f)
+        public static void Emit(DynamicBuffer<LavaImpactVisualEvent> events, in LavaBlast blast, LavaImpactVisualKind kind, uint id = 0, float duration = 0f)
         {
             if (!events.IsCreated)
                 return;
+            
             events.Add(new LavaImpactVisualEvent
             {
                 Position = blast.Position, Radius = blast.Radius,

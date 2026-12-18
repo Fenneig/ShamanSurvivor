@@ -25,3 +25,15 @@ MonoBehaviour:
   - Ability: 0
     Evolution: 103
     Prefab: {fileID: 2989623579316945236, guid: 12929df7e5765624cb501dc0a59ceff7, type: 3}
+  - Ability: 1
+    Evolution: 0
+    Prefab: {fileID: 2838294825699595384, guid: 816c0b7b979a55541affaade6e9a3ab2, type: 3}
+  - Ability: 1
+    Evolution: 201
+    Prefab: {fileID: 2838294825699595384, guid: 20a9072757e1a534db46c6f175e6c2f5, type: 3}
+  - Ability: 1
+    Evolution: 202
+    Prefab: {fileID: 2838294825699595384, guid: 947a6f808e0efb14abcd647126f54acb, type: 3}
+  - Ability: 1
+    Evolution: 203
+    Prefab: {fileID: 2838294825699595384, guid: b96aa8310200d8e40bac66c23f52eec1, type: 3}

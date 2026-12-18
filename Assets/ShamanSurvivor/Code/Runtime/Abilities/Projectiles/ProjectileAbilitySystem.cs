@@ -197,11 +197,9 @@ namespace ShamanSurvivor.Runtime
                 };
 
                 if (definition.Ability == AbilityId.Lightning)
-                {
                     LightningEvolutionSpawnUtility.Apply(ecb, entity, evolution, lightningSettings, ref projectile);
-                    ecb.AddComponent(entity, new ProjectileVisual { Ability = definition.Ability, Evolution = evolution });
-                }
 
+                ecb.AddComponent(entity, new ProjectileVisual { Ability = definition.Ability, Evolution = evolution });
                 ecb.SetComponent(entity, projectile);
                 ecb.SetComponent(entity, snapshot);
             }
