@@ -23,19 +23,33 @@ namespace ShamanSurvivor.Runtime
             Entity entity,
             ref LocalTransform transform,
             ref Projectile projectile,
-            in ProjectileBody body)
+            in ProjectileBody body, ref ProjectileFlight flight)
         {
-            projectile.RemainingLifetime -= DeltaTime;
-
-            if (projectile.RemainingLifetime <= 0f)
-            {
-                ECB.DestroyEntity(sortKey, entity);
-
-                return;
-            }
-
+            bool distanceMode = flight.Mode == ProjectileFlightMode.TravelDistance;
             float2 start = transform.Position.xy;
-            float2 end = start + projectile.Direction * projectile.Speed * DeltaTime;
+            ProjectileFlightStep movement = default;
+            float2 end;
+            if (distanceMode)
+            {
+                if (flight.End.Reason == ProjectileEndReason.OnHit)
+                    flight.End = default;
+                
+                if (flight.End.Reason != ProjectileEndReason.None) 
+                    return;
+                
+                movement = ProjectileFlightUtility.Plan(flight, projectile, start, DeltaTime);
+                end = movement.End;
+            }
+            else
+            {
+                projectile.RemainingLifetime -= DeltaTime;
+                if (projectile.RemainingLifetime <= 0f)
+                {
+                    ECB.DestroyEntity(sortKey, entity);
+                    return;
+                }
+                end = start + projectile.Direction * projectile.Speed * DeltaTime;
+            }
             bool hit = SpatialQuery.TryFindFirstDamageableHit(Grid, start, end, body.HitRadius, DeadLookup, out float hitT ,out Entity hitEntity);
             if (hit) 
             {
@@ -44,6 +58,14 @@ namespace ShamanSurvivor.Runtime
                 float3 position = transform.Position;
                 position.xy = hitPosition;
                 transform.Position = position;
+
+                if (distanceMode)
+                {
+                    movement.End = hitPosition;
+                    movement.Seconds *= math.saturate(hitT);
+                    movement.Reason = ProjectileEndReason.OnHit;
+                    ProjectileFlightUtility.Commit(ref flight, ref projectile, start, movement);
+                }
 
                 ECB.AddComponent(sortKey, entity, new ProjectileHitEvent
                 {
@@ -57,6 +79,12 @@ namespace ShamanSurvivor.Runtime
             float3 newPosition = transform.Position;
             newPosition.xy = end;
             transform.Position = newPosition;
+            if (distanceMode)
+            {
+                ProjectileFlightUtility.Commit(ref flight, ref projectile, start, movement);
+                if (flight.End.Reason != ProjectileEndReason.None)
+                    ECB.DestroyEntity(sortKey, entity);
+            }
         }
     }
 }

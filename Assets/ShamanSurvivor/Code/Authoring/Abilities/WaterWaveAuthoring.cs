@@ -1,46 +1,22 @@
 ﻿using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
-using ShamanSurvivor.Shared;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace ShamanSurvivor.Authoring
 {
+    [RequireComponent(typeof(ProjectileAuthoring))]
     public class WaterWaveAuthoring : MonoBehaviour
     {
         [SerializeField] private WaterWaveConfig _config;
-        [SerializeField] private float _hitRadius;
-        
+
         public class Baker : Baker<WaterWaveAuthoring>
         {
             public override void Bake(WaterWaveAuthoring authoring)
             {
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
-                
-                AddComponent(entity, new ProjectileTag());
-                AddComponent(entity,
-                    new Projectile
-                    {
-                        Source = Entity.Null,
-                        Direction = float2.zero,
-                        Speed = 0f,
-                        Damage = 0f,
-                        RemainingLifetime = 0f,
-                        Element = DamageElement.Water
-                    });             
-                AddComponent(entity, new ProjectileBody
-                {
-                    HitRadius = authoring._hitRadius
-                });
 
-                AddComponent(entity, new ProjectileModifierSnapshot
-                {
-                    SizeMultiplier = 1f,
-                    DurationMultiplier = 1f,
-                    EffectStrengthMultiplier = 1f,
-                    DamageMultiplier = 1f
-                });              
+                DependsOn(authoring._config);
                 AddComponent(entity, new PiercingProjectile());
                 AddComponent(entity, new WaterWave
                 {
@@ -50,11 +26,10 @@ namespace ShamanSurvivor.Authoring
                     KnockbackSpeed = authoring._config.ProjectileSpeed
                 });
                 AddBuffer<ProjectileHitHistory>(entity);
-
             }
         }
-        
-        
+
+
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
@@ -67,17 +42,9 @@ namespace ShamanSurvivor.Authoring
 
             for (int i = 1; i <= segments; i++)
             {
-                float angle =
-                    i / (float)segments *
-                    Mathf.PI * 2f;
-
-                Vector3 current =
-                    GetPoint(angle);
-
-                Gizmos.DrawLine(
-                    previous,
-                    current);
-
+                float angle = i / (float)segments * Mathf.PI * 2f;
+                Vector3 current = GetPoint(angle);
+                Gizmos.DrawLine(previous, current);
                 previous = current;
             }
 

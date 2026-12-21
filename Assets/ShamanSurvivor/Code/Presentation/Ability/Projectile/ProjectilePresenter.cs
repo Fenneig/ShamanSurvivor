@@ -58,13 +58,24 @@ namespace ShamanSurvivor.Presentation
             using var modifiers = _query.ToComponentDataArray<ProjectileModifierSnapshot>(Allocator.Temp);
             _seen.Clear();
             for (int i = 0; i < entities.Length; i++)
-                if (projectiles[i].RemainingLifetime > 0f) _seen.Add(entities[i]);
+                if (IsAlive(entities[i], projectiles[i])) _seen.Add(entities[i]);
             ReleaseMissing();
             for (int i = 0; i < entities.Length; i++)
             {
                 if (!_seen.Contains(entities[i])) continue;
                 Render(entities[i], visuals[i], transforms[i], projectiles[i], modifiers[i], dt);
             }
+        }
+
+        private bool IsAlive(Entity entity, Projectile projectile)
+        {
+            if (_manager.HasComponent<ProjectileFlight>(entity))
+            {
+                var flight = _manager.GetComponentData<ProjectileFlight>(entity);
+                if (flight.End.Reason != ProjectileEndReason.None) return false;
+                if (flight.Mode != ProjectileFlightMode.Lifetime) return true;
+            }
+            return projectile.RemainingLifetime > 0f;
         }
 
         private void Render(Entity entity, ProjectileVisual visual, LocalTransform pose,
@@ -85,6 +96,15 @@ namespace ShamanSurvivor.Presentation
             }
             active.View.SetTailEnabled(_showTails);
             active.View.Render(position, angle, scale, dt);
+            if (active.View.TryGetComponent<WaterWaveVisual>(out var water) &&
+                _manager.HasComponent<WaterWave>(entity))
+            {
+                var wave = _manager.GetComponentData<WaterWave>(entity);
+                var phase = _manager.HasComponent<WaterWaveEvolutionState>(entity)
+                    ? _manager.GetComponentData<WaterWaveEvolutionState>(entity)
+                    : new WaterWaveEvolutionState { Settings = WaterWaveEvolutionDefinition.Default };
+                water.Render(wave, phase, scale, dt);
+            }
         }
 
         private bool TryGetPrefab(ProjectileVisual visual, out ProjectileView prefab)

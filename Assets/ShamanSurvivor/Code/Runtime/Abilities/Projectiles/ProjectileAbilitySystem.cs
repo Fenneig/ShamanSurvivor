@@ -41,6 +41,10 @@ namespace ShamanSurvivor.Runtime
             if (SystemAPI.HasComponent<LightningEvolutionDefinition>(catalogEntity))
                 lightningSettings = SystemAPI.GetComponent<LightningEvolutionDefinition>(catalogEntity);
 
+            WaterWaveEvolutionDefinition waterSettings = WaterWaveEvolutionDefinition.Default;
+            if (SystemAPI.HasComponent<WaterWaveEvolutionDefinition>(catalogEntity))
+                waterSettings = SystemAPI.GetComponent<WaterWaveEvolutionDefinition>(catalogEntity);
+
             StoneWallDefinition wallDefinition = default;
             bool hasWallDefinition = SystemAPI.HasComponent<StoneWallDefinition>(catalogEntity);
             if (hasWallDefinition)
@@ -99,7 +103,7 @@ namespace ShamanSurvivor.Runtime
                 {
                     bool isStoneWall = hasWallDefinition && evolution == EvolutionId.EarthWave_StoneWall;
                     Fire(player, playerPosition, definition, projectileDefinition, upgrades, ecb, targets,
-                        projectileCount, isStoneWall, in wallDefinition, evolution, in lightningSettings, ref state);
+                        projectileCount, isStoneWall, in wallDefinition, evolution, in lightningSettings, in waterSettings, ref state);
                 }
 
                 ability.CooldownRemaining = cooldownDuration;
@@ -167,7 +171,7 @@ namespace ShamanSurvivor.Runtime
             in ProjectileAbilityDefinition projectileDefinition, DynamicBuffer<UpgradeProgress> upgrades,
             EntityCommandBuffer ecb, NativeList<EnemySpatialEntry> targets, int projectileCount,
             bool isStoneWall, in StoneWallDefinition wallDefinition, EvolutionId evolution,
-            in LightningEvolutionDefinition lightningSettings, ref SystemState state)
+            in LightningEvolutionDefinition lightningSettings, in WaterWaveEvolutionDefinition waterSettings, ref SystemState state)
         {
             Entity prefab = projectileDefinition.ProjectilePrefab;
             if (evolution == EvolutionId.Lightning_PiercingLightning &&
@@ -200,6 +204,10 @@ namespace ShamanSurvivor.Runtime
                     LightningEvolutionSpawnUtility.Apply(ecb, entity, evolution, lightningSettings, ref projectile);
 
                 ecb.AddComponent(entity, new ProjectileVisual { Ability = definition.Ability, Evolution = evolution });
+
+                if (definition.Ability == AbilityId.WaterWave)
+                    WaterWaveEvolutionSpawnUtility.Apply(ecb, entity, evolution, waterSettings);
+
                 ecb.SetComponent(entity, projectile);
                 ecb.SetComponent(entity, snapshot);
             }

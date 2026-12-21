@@ -7,12 +7,12 @@ using Unity.Transforms;
 namespace ShamanSurvivor.Runtime
 {
     [BurstCompile]
-    [UpdateInGroup(typeof(GameMovementSystemGroup))]
-    [UpdateAfter(typeof(PlayerMoveSystem))]
+    [UpdateInGroup(typeof(GameCombatSystemGroup))]
+    [UpdateAfter(typeof(ForcedDisplacementSystem))]
+    [UpdateBefore(typeof(ContactDamageSystem))]
     public partial struct EnemyMovementSystem : ISystem
     {
         private EntityQuery _wallQuery;
-
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
@@ -31,13 +31,16 @@ namespace ShamanSurvivor.Runtime
             var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.TempJob);
             var job = new MoveEnemiesJob
             {
+                ResistanceLookup = SystemAPI.GetComponentLookup<KnockbackResistance>(true),
+                DisplacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(),
                 Walls = walls,
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 TargetPosition = playerPosition.xy,
                 TargetRadius = playerHitRadius.Value
             };
 
-            state.Dependency = walls.Dispose(job.ScheduleParallel(state.Dependency));
+            state.Dependency = job.ScheduleParallel(state.Dependency);
+            state.Dependency = walls.Dispose(state.Dependency);
         }
     }
 }

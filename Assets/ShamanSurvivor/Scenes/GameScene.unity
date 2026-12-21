@@ -687,8 +687,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1884394985
+  m_SortingLayer: 1
   m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 5e969cde2b757934b8d79d34f508e209, type: 3}
@@ -764,6 +764,54 @@ MonoBehaviour:
   _viewPrefab: {fileID: 1589699017907910828, guid: 4c2ab5b2fda933d4189f15a11ded295e, type: 3}
   _prewarmCount: 8
   _zPosition: -0.2
+--- !u!1 &285494554
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 285494555}
+  - component: {fileID: 285494556}
+  m_Layer: 0
+  m_Name: WaterWhirlpoolPresenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &285494555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285494554}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 757516665}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &285494556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285494554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8eb28ad361b9f849b9ec41ebf2a831f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.WaterWhirlpoolPresenter
+  _prefab: {fileID: 7424364144506435384, guid: 30f6b4ba85ff4104a861827f0a2453a6, type: 3}
+  _prewarm: 8
+  _maxActive: 64
+  _z: -0.2
 --- !u!1 &320666621
 GameObject:
   m_ObjectHideFlags: 0
@@ -1425,14 +1473,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1170509015}
   - {fileID: 1934465614}
   - {fileID: 261943337}
   - {fileID: 1329809669}
   - {fileID: 1758030768}
   - {fileID: 54265121}
   - {fileID: 1809436291}
-  - {fileID: 989772837}
   - {fileID: 2069899386}
   - {fileID: 1305422322}
   - {fileID: 1592909392}
@@ -1441,6 +1487,7 @@ Transform:
   - {fileID: 1283311217}
   - {fileID: 320666622}
   - {fileID: 1863869709}
+  - {fileID: 285494555}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &775090784
@@ -1647,60 +1694,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 891273977}
   m_CullTransparentMesh: 1
---- !u!1 &989772836
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 989772837}
-  - component: {fileID: 989772838}
-  m_Layer: 0
-  m_Name: EnemyWebGLRenderPresenter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &989772837
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 989772836}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 757516665}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &989772838
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 989772836}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6185a1024304f10bd6a6b3b481fc613, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.EnemyWebGLRenderPresenter
-  _mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
-  _material: {fileID: 2100000, guid: 86d0d66475f1554419e9a38edf6bf85b, type: 2}
-  _targetCamera: {fileID: 519420031}
-  _subMeshIndex: 0
-  _positionOffset: {x: 0, y: 0, z: 0}
-  _rotationOffsetEuler: {x: 0, y: 0, z: 0}
-  _visualScale: {x: 1, y: 1, z: 1}
-  _batchCapacity: 256
-  _renderInEditor: 0
-  _logFirstDraw: 1
 --- !u!1001 &1085866001
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2054,52 +2047,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1120274212}
   m_CullTransparentMesh: 1
---- !u!1 &1170509014
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1170509015}
-  - component: {fileID: 1170509016}
-  m_Layer: 0
-  m_Name: ChainLightningEffectPool
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1170509015
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1170509014}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 757516665}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1170509016
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1170509014}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd6447070ea9621498d83f9552b4dc6f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.ChainLightningEffectPool
-  _prefab: {fileID: 3962131517932150062, guid: 3c31fe44b1d9d6a44833e82e484556f9, type: 3}
-  _prewarmCount: 16
 --- !u!1 &1251723120
 GameObject:
   m_ObjectHideFlags: 0
@@ -3818,6 +3765,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1934465614}
   - component: {fileID: 1934465615}
+  - component: {fileID: 1934465616}
   m_Layer: 0
   m_Name: ChainLightningEffectPresenter
   m_TagString: Untagged
@@ -3852,7 +3800,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f41d95f3dca048a2a065c950278a0ccc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.ChainLightningEffectPresenter
-  _pool: {fileID: 1170509016}
+  _pool: {fileID: 0}
   _lifetime: 0.12
   _jumpDelay: 0.035
   _width: 0.15
@@ -3860,6 +3808,20 @@ MonoBehaviour:
   _pointCount: 7
   _flickerInterval: 0.025
   _zPosition: -0.25
+--- !u!114 &1934465616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1934465613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd6447070ea9621498d83f9552b4dc6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.ChainLightningEffectPool
+  _prefab: {fileID: 3962131517932150062, guid: 3c31fe44b1d9d6a44833e82e484556f9, type: 3}
+  _prewarmCount: 16
 --- !u!1 &2009838040
 GameObject:
   m_ObjectHideFlags: 0

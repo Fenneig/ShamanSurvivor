@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ShamanSurvivor.Configs
 {
@@ -11,5 +11,6 @@ namespace ShamanSurvivor.Configs
         [SerializeField] public float HalfWidth;
         [Min(.1f)]
         [SerializeField] public float HalfDepth;
+        public WaterWaveEvolutionSettings Evolutions = new();
     }
 }

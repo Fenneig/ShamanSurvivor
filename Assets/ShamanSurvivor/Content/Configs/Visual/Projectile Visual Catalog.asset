@@ -37,3 +37,15 @@ MonoBehaviour:
   - Ability: 1
     Evolution: 203
     Prefab: {fileID: 2838294825699595384, guid: b96aa8310200d8e40bac66c23f52eec1, type: 3}
+  - Ability: 2
+    Evolution: 0
+    Prefab: {fileID: 2989623579316945236, guid: b14e1c8acbeecb344ae352f37dfe3df0, type: 3}
+  - Ability: 2
+    Evolution: 401
+    Prefab: {fileID: 2989623579316945236, guid: 2de2bae98be8ebe41b0325e2168c386a, type: 3}
+  - Ability: 2
+    Evolution: 402
+    Prefab: {fileID: 5429709577871460574, guid: 8fb78a4cd030f7d47b78154c14c12368, type: 3}
+  - Ability: 2
+    Evolution: 403
+    Prefab: {fileID: 2989623579316945236, guid: 154f26ee99229524ba2a955df2282555, type: 3}

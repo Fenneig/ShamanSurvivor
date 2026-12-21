@@ -1,4 +1,4 @@
-﻿using Unity.Entities;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace ShamanSurvivor.Runtime
@@ -8,5 +8,6 @@ namespace ShamanSurvivor.Runtime
         public float2 Direction;
         public float RemainingDistance;
         public float Speed;
+        public bool BlocksContactDamage;
     }
 }

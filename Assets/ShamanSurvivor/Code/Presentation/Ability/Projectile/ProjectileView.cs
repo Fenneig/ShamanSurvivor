@@ -18,6 +18,7 @@ namespace ShamanSurvivor.Presentation
         {
             Initialize();
             _elapsed = 0f;
+            if (TryGetComponent<WaterWaveVisual>(out var water)) water.ResetVisual();
             Render(position, angle, scale, 0f);
             gameObject.SetActive(true);
         }

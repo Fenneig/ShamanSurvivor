@@ -17,6 +17,7 @@ namespace ShamanSurvivor.Authoring
             new EarthquakeBakeStrategy(),
             new LightningShieldBakeStrategy(),
             new EarthWaveBakeStrategy(),
+            new WaterWaveEvolutionBakeStrategy(),
             new TidalAuraBakeStrategy()
         };
 

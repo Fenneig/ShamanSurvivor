@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Shared;
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -8,6 +8,8 @@ namespace ShamanSurvivor.Runtime
 {
     [BurstCompile]
     [UpdateInGroup(typeof(GameCombatSystemGroup))]
+    [UpdateAfter(typeof(EnemyMovementSystem))]
+    [UpdateBefore(typeof(DamageApplySystem))]
     public partial struct ContactDamageSystem : ISystem
     {
         [BurstCompile]
@@ -21,6 +23,7 @@ namespace ShamanSurvivor.Runtime
         public void OnUpdate(ref SystemState state)
         {
             float deltaTime = SystemAPI.Time.DeltaTime;
+            var displacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(true);
             
             Entity playerEntity = SystemAPI.GetSingletonEntity<PlayerTag>();
             HitRadius playerRadius = SystemAPI.GetComponent<HitRadius>(playerEntity);
@@ -39,7 +42,11 @@ namespace ShamanSurvivor.Runtime
             {
                 ref ContactDamage damage = ref contactDamage.ValueRW;
                 
-                damage.CooldownRemaining -= deltaTime;
+                damage.CooldownRemaining = math.max(0f, damage.CooldownRemaining - deltaTime);
+                
+                if (displacementLookup.HasComponent(entity) && displacementLookup[entity].BlocksContactDamage)
+                    continue;
+                
                 if (damage.CooldownRemaining > 0)
                     continue;
                 

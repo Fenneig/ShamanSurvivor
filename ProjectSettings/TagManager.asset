@@ -41,8 +41,26 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: VFX
+  - name: Ground
     uniqueID: 1884394985
+    locked: 0
+  - name: VFX
+    uniqueID: 363407041
+    locked: 0
+  - name: Pickups
+    uniqueID: 306970639
+    locked: 0
+  - name: Enemies
+    uniqueID: 1037580421
+    locked: 0
+  - name: Player
+    uniqueID: 2642475419
+    locked: 0
+  - name: DamageNumbers
+    uniqueID: 788944867
+    locked: 0
+  - name: UI
+    uniqueID: 3734141617
     locked: 0
   m_RenderingLayers:
   - Default

@@ -13,14 +13,31 @@ MonoBehaviour:
   m_Name: Water Wave Config
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.WaterWaveConfig
   Ability: 2
-  Damage: 1
+  Damage: 2
   DamageElement: 3
-  Range: 8
+  Range: 10
   AttackInterval: 1
   CanUnlock: 1
-  ProjectilePrefab: {fileID: 2929988893149068468, guid: a657c8aef5ffcf6478696effc1d89d6b, type: 3}
-  ProjectileSpeed: 5
-  ProjectileLifetime: 5
+  ProjectilePrefab: {fileID: 2563423549251992658, guid: 94f516aef5aa3b6488d15a0400d1d967, type: 3}
+  ProjectileSpeed: 8
+  ProjectileLifetime: 3
   KnockbackDistance: 1
   HalfWidth: 0.5
   HalfDepth: 0.1
+  Evolutions:
+    ReturnDamageMultiplier: 1
+    ReturnSpeedMultiplier: 1
+    WhirlpoolRadius: 2.5
+    WhirlpoolDuration: 3
+    WhirlpoolPullSpeed: 3
+    WhirlpoolDamageMultiplier: 0.25
+    WhirlpoolDamageInterval: 0.5
+    SplitOpeningAngle: 70
+    SplitInitialWidthMultiplier: 0.5
+    SplitMaxWidthMultiplier: 3
+    SplitExpansionSpeed: 5
+    SplitDamageMultiplier: 1
+    SplitKnockbackDistanceMultiplier: 3
+    SplitKnockbackSpeedMultiplier: 1
+    SplitSlowAmount: 0.4
+    SplitSlowDuration: 1

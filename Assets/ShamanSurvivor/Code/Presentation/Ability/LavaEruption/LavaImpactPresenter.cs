@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using ShamanSurvivor.Runtime;
-using ShamanSurvivor.Shared;
 using Unity.Entities;
 using UnityEngine;
 

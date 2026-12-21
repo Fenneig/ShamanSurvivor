@@ -46,6 +46,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Runtime::ShamanSurvivor.Code.Runtime.ProjectileAuthoring
   _hitRadius: 0.15
+  _flightMode: 1
+  _maxTravelDistance: 6
+  _safetyTimeout: 15
+  _damageElement: 4
 --- !u!114 &8145407265108777331
 MonoBehaviour:
   m_ObjectHideFlags: 0

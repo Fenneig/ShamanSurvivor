@@ -44,22 +44,23 @@ namespace ShamanSurvivor.Runtime
             foreach (var (transform,
                          projectile,
                          snapshot,
-                         wave,
+                         wave, flightRef,
                          entity)
                      in SystemAPI.Query<
                              RefRW<LocalTransform>,
                              RefRW<Projectile>,
                              RefRO<ProjectileModifierSnapshot>,
-                             RefRO<EarthWave>>()
+                             RefRO<EarthWave>, RefRW<ProjectileFlight>>()
                          .WithEntityAccess())
             {
-                float step = math.min(deltaTime, math.max(0f, projectile.ValueRO.RemainingLifetime));
-                projectile.ValueRW.RemainingLifetime -= step;
-                bool expired = projectile.ValueRO.RemainingLifetime <= 0f;
-
-                float2 direction = math.normalizesafe(projectile.ValueRO.Direction, new float2(1f, 0f));
+                var flight = flightRef.ValueRO;
+                if (flight.End.Reason != ProjectileEndReason.None) continue;
+                var p = projectile.ValueRO;
+                float2 direction = math.normalizesafe(p.Direction, new float2(1f, 0f));
+                p.Direction = direction;
                 float2 start = transform.ValueRO.Position.xy;
-                float2 end = start + direction * projectile.ValueRO.Speed * step;
+                var movement = ProjectileFlightUtility.Plan(flight, p, start, deltaTime);
+                float2 end = movement.End;
                 float halfWidth = wave.ValueRO.HalfWidth * snapshot.ValueRO.SizeMultiplier;
                 float halfDepth = wave.ValueRO.HalfDepth * snapshot.ValueRO.SizeMultiplier;
 
@@ -107,9 +108,12 @@ namespace ShamanSurvivor.Runtime
                 newPosition.xy = end;
                 transform.ValueRW.Position = newPosition;
 
-                if (expired)
+                ProjectileFlightUtility.Commit(ref flight, ref p, start, movement);
+                projectile.ValueRW = p;
+                flightRef.ValueRW = flight;
+                if (flight.End.Reason != ProjectileEndReason.None)
                 {
-                    if (walls.HasComponent(entity))
+                    if (flight.End.Reason == ProjectileEndReason.TravelDistance && walls.HasComponent(entity))
                     {
                         var settings = walls[entity];
                         Entity wall = ecb.CreateEntity();

@@ -1,5 +1,5 @@
-using Unity.Burst;
 using Unity.Collections;
+using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -10,34 +10,47 @@ namespace ShamanSurvivor.Runtime
     [WithAll(typeof(EnemyTag))]
     public partial struct MoveEnemiesJob : IJobEntity
     {
+        [ReadOnly] public ComponentLookup<KnockbackResistance> ResistanceLookup;
+
+        [NativeDisableParallelForRestriction] public ComponentLookup<ForcedDisplacement> DisplacementLookup;
         [ReadOnly] public NativeArray<StoneWall> Walls;
         public float DeltaTime;
         public float2 TargetPosition;
         public float TargetRadius;
-        
-        private void Execute(Entity entity, ref LocalTransform transform, in EnemyMovement movement, in HitRadius hitRadius, DynamicBuffer<Slow> slowEffects)
+
+        private void Execute(Entity entity, ref LocalTransform transform, in EnemyMovement movement,
+            in HitRadius hitRadius, DynamicBuffer<Slow> slowEffects)
         {
-            float2 position = StoneWallCollisionUtility.Resolve(transform.Position.xy, float2.zero, hitRadius.Value, Walls);
-            transform.Position.xy = position;
-            float2 toTarget = TargetPosition - position;
-            
-            float distanceSq = math.lengthsq(toTarget);
-            float stopDistance = TargetRadius + hitRadius.Value;
-            float stopDistanceSq = stopDistance * stopDistance;
-            
-            if (distanceSq <= math.max(stopDistanceSq, 0.000001f))
+            if (DeltaTime <= 0f)
                 return;
+
+            float2 position = transform.Position.xy;
+            float2 toTarget = TargetPosition - position;
+            float distance = math.length(toTarget);
+            float remaining = math.max(0f, distance - TargetRadius - hitRadius.Value);
+            float speed = math.max(0f, movement.Speed * (1f - SlowUtility.GetStrongest(slowEffects)));
+            float2 ownVelocity = math.normalizesafe(toTarget) * speed;
+            float2 forcedVelocity = float2.zero;
+
+            if (DisplacementLookup.HasComponent(entity))
+            {
+                var displacement = DisplacementLookup[entity];
+                float resistance = ResistanceLookup.HasComponent(entity)
+                    ? math.saturate(ResistanceLookup[entity].Value) : 0f;
+                bool active = displacement.RemainingDistance > 0f && displacement.Speed > 0f && resistance < 1f;
+                if (active)
+                    ownVelocity *= resistance;
+
+                forcedVelocity = EnemyDisplacementUtility.CalculateForcedVelocity(ref displacement, resistance, DeltaTime);
+                displacement.BlocksContactDamage = active && math.lengthsq(forcedVelocity) > math.lengthsq(ownVelocity);
+                DisplacementLookup[entity] = displacement;
+            }
             
-            float slowAmount = 0f;
-            
-            slowAmount = SlowUtility.GetStrongest(slowEffects);
-            
-            float distance = math.sqrt(distanceSq);
-            float2 direction = toTarget / distance;
-            float remainingDistance = distance - stopDistance;
-            float effectiveSpeed = movement.Speed * (1f - slowAmount);
-            float movementDistance = math.min(effectiveSpeed * DeltaTime, remainingDistance);
-            transform.Position.xy = StoneWallCollisionUtility.Resolve(position, direction * movementDistance, hitRadius.Value, Walls);
+            float2 ownDelta = math.normalizesafe(ownVelocity) * math.min(math.length(ownVelocity) * DeltaTime, remaining);
+            float2 delta = ownDelta + forcedVelocity * DeltaTime;
+            float3 result = transform.Position;
+            result.xy = StoneWallCollisionUtility.Resolve(position, delta, hitRadius.Value, Walls);
+            transform.Position = result;
         }
     }
 }

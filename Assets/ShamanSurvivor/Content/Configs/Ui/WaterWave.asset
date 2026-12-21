@@ -45,4 +45,35 @@ MonoBehaviour:
       +{0:P0}"
     BonusPerPick: 1
     MaxPicks: 5
-  Evolutions: []
+  Evolutions:
+  - Evolution: 401
+    DisplayName: "\u041E\u0431\u0440\u0430\u0442\u043D\u0430\u044F \u0432\u043E\u043B\u043D\u0430"
+    Description: "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044F
+      \u043A \u0448\u0430\u043C\u0430\u043D\u0443, \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u043E
+      \u043D\u0430\u043D\u043E\u0441\u0438\u0442 \u0443\u0440\u043E\u043D \u0431\u0435\u0437
+      \u043E\u0442\u0442\u0430\u043B\u043A\u0438\u0432\u0430\u043D\u0438\u044F"
+    Icon: {fileID: 21300000, guid: d98ca4e34c17c51479e6d8f2652dc1df, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 402
+    DisplayName: "\u0412\u043E\u0434\u043E\u0432\u043E\u0440\u043E\u0442"
+    Description: "\u0412 \u043A\u043E\u043D\u0446\u0435 \u0442\u0440\u0430\u0435\u043A\u0442\u043E\u0440\u0438\u0438
+      \u0441\u043E\u0437\u0434\u0430\u0435\u0442 \u0432\u043E\u0434\u043E\u0432\u043E\u0440\u043E\u0442
+      \u043F\u0440\u0438\u0442\u044F\u0433\u0438\u0432\u0430\u0435\u0442 \u0432\u0440\u0430\u0433\u043E\u0432
+      \u043A \u0446\u0435\u043D\u0442\u0440\u0443"
+    Icon: {fileID: 21300000, guid: 0e4282c1a8840634c9524e3280b8eb95, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 403
+    DisplayName: "\u0420\u0430\u0441\u0441\u0435\u043A\u0430\u044E\u0449\u0438\u0439
+      \u043F\u043E\u0442\u043E\u043A"
+    Description: "\u0412 \u043A\u043E\u043D\u0446\u0435 \u0442\u0440\u0430\u0435\u043A\u0442\u043E\u0440\u0438\u0438
+      \u043D\u0435\u043F\u043E\u0434\u0432\u0438\u0436\u043D\u044B\u0439 \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u0439
+      \u0432\u043E\u0434\u043E\u0432\u043E\u0440\u043E\u0442 \u043F\u0440\u0438\u0442\u044F\u0433\u0438\u0432\u0430\u0435\u0442
+      \u0432\u0440\u0430\u0433\u043E\u0432 \u043A \u0446\u0435\u043D\u0442\u0440\u0443"
+    Icon: {fileID: 21300000, guid: a924fad2ae95bb841a95f9e40ed61cce, type: 3}
+    Frame: {fileID: 21300000, guid: 59f9ea08ae80d8b4e9fd31abc2e40528, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}

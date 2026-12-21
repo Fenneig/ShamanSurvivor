@@ -50,6 +50,7 @@ MonoBehaviour:
   _burst: {fileID: 7222075252874815781}
   _glow: {fileID: 4847285497799324313}
   _sparks: {fileID: 4327620465498771169}
+  _shockwave: {fileID: 0}
   _lifetime: 0.25
   _burstScale:
     serializedVersion: 2
@@ -183,8 +184,47 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _shockwaveAlpha:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 0.65
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   _glowScale: 1.1
   _sparksScale: 1
+  _chargeStartAlpha: 0.2
+  _chargePulse: 0.05
+  _chargePulseSpeed: 18
+  _particles: {fileID: 0}
+  _particleCount: 12
+  _maxParticleTail: 0.25
 --- !u!1 &7114935859791643401
 GameObject:
   m_ObjectHideFlags: 0
@@ -262,9 +302,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: 363407041
+  m_SortingLayer: 2
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 8cb641aeabedb634aa289a5624b93519, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -354,9 +394,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: 363407041
+  m_SortingLayer: 2
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 1c2a3fd9029fc2d4eb5d07cece49f233, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -446,8 +486,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 363407041
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 77dfc1a0e3ff1c040a0f50bf5b352bb6, type: 3}
