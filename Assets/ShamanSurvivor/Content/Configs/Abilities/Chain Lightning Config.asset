@@ -18,9 +18,16 @@ MonoBehaviour:
   Range: 6
   AttackInterval: 1
   CanUnlock: 1
-  JumpRange: 3
-  BaseJumps: 2
+  JumpRange: 4
+  BaseJumps: 4
   LightningRod:
     MaxMarks: 0
     ActivationRange: 0
     AdditionalChainDamageMultiplier: 1
+  ForkFirstBranchStep: 1
+  ForkBranchInterval: 2
+  ForkAdditionalJumps: 2
+  ForkMaxBranches: 16
+  ForkDamageMultiplier: 1
+  StrikeDamageMultiplier: 3
+  StrikeRadius: 2.5

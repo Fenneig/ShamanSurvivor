@@ -10,6 +10,8 @@ namespace ShamanSurvivor.Shared
         LavaEruption_RepeatEruption = 202,
         LavaEruption_Hellfire = 203,
         ChainLightning_LightningRod = 301,
+        ChainLightning_ForkedLightning = 302,
+        ChainLightning_LightningStrike = 303,
         WaterWave_ReturnWave = 401,
         WaterWave_Whirlpool = 402,
         WaterWave_SplittingCurrent = 403,

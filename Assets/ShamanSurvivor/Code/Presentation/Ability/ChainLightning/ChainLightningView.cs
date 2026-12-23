@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ShamanSurvivor.Presentation
 {
@@ -60,27 +60,27 @@ namespace ShamanSurvivor.Presentation
                 StartEffect();
         }
         
-        private void Update()
+        public bool Tick(float deltaTime)
         {
             if (!_started)
             {
-                _delayRemaining -= Time.deltaTime;
+                _delayRemaining -= deltaTime;
                 
                 if (_delayRemaining <= 0) 
                     StartEffect();
 
-                return;
+                return true;
             }
 
-            _remainingLifetime -= Time.deltaTime;
+            _remainingLifetime -= deltaTime;
 
             if (_remainingLifetime <= 0f)
             {
                 _pool.Release(this);
-                return;
+                return false;
             }
 
-            _flickerTimer -= Time.deltaTime;
+            _flickerTimer -= deltaTime;
 
             if (_flickerTimer <= 0f)
             {
@@ -90,6 +90,7 @@ namespace ShamanSurvivor.Presentation
             }
 
             UpdateFade();
+            return true;
         }
 
         private void StartEffect()

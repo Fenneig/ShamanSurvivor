@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Shared;
+using ShamanSurvivor.Shared;
 using Unity.Entities;
 
 namespace ShamanSurvivor.Runtime
@@ -8,5 +8,13 @@ namespace ShamanSurvivor.Runtime
         public AbilityId Ability;
         public float JumpRange;
         public int BaseJumps;
+        public float JumpInterval;
+        public int ForkFirstBranchStep;
+        public int ForkBranchInterval;
+        public int ForkAdditionalJumps;
+        public int ForkMaxBranches;
+        public float ForkDamageMultiplier;
+        public float StrikeDamageMultiplier;
+        public float StrikeRadius;
     }
 }

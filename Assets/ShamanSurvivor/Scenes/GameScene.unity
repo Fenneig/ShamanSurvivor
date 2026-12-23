@@ -3800,7 +3800,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f41d95f3dca048a2a065c950278a0ccc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.ChainLightningEffectPresenter
-  _pool: {fileID: 0}
+  _pool: {fileID: 1934465616}
+  _splitPrefab: {fileID: 8620313535525228574, guid: 28dbb7dfaa019df43b1117445b3d61d4, type: 3}
+  _strikePrefab: {fileID: 4831135705679058556, guid: 5d3d01dbf038a4241abb44d222e34cba, type: 3}
+  _prewarmPerEffect: 8
+  _maxEffectsPerKind: 64
   _lifetime: 0.12
   _jumpDelay: 0.035
   _width: 0.15

@@ -44,7 +44,7 @@ TagManager:
   - name: Ground
     uniqueID: 1884394985
     locked: 0
-  - name: VFX
+  - name: VFX_Below
     uniqueID: 363407041
     locked: 0
   - name: Pickups
@@ -55,6 +55,9 @@ TagManager:
     locked: 0
   - name: Player
     uniqueID: 2642475419
+    locked: 0
+  - name: VFX_Above
+    uniqueID: 860579681
     locked: 0
   - name: DamageNumbers
     uniqueID: 788944867
