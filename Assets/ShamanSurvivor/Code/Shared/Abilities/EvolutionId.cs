@@ -16,6 +16,8 @@ namespace ShamanSurvivor.Shared
         WaterWave_Whirlpool = 402,
         WaterWave_SplittingCurrent = 403,
         Earthquake_Epicenter = 501,
+        Earthquake_WanderingRift = 502,
+        Earthquake_StalagmiteField = 503,
         EarthWave_StoneWall = 601,
         TidalAura_OceanStorm = 701,
         TidalAura_TidalWave = 702,

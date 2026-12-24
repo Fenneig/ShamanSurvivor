@@ -1,4 +1,5 @@
-﻿using Unity.Burst;
+using ShamanSurvivor.Shared;
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -8,6 +9,7 @@ namespace ShamanSurvivor.Runtime
     [BurstCompile]
     [UpdateInGroup(typeof(GameCombatSystemGroup))]
     [UpdateBefore(typeof(DamageApplySystem))]
+    [UpdateBefore(typeof(ForcedDisplacementSystem))]
     public partial struct EarthquakeZoneSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -24,6 +26,7 @@ namespace ShamanSurvivor.Runtime
             state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
             state.EntityManager.CompleteDependencyBeforeRW<Dead>();
             state.EntityManager.CompleteDependencyBeforeRW<Slow>();
+            state.EntityManager.CompleteDependencyBeforeRW<ForcedDisplacement>();
 
             SystemHandle gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref EnemySpatialGridSystem gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
@@ -34,12 +37,16 @@ namespace ShamanSurvivor.Runtime
             BufferLookup<DamageEvent> damageLookup = SystemAPI.GetBufferLookup<DamageEvent>();
             ComponentLookup<Dead> deadLookup = SystemAPI.GetComponentLookup<Dead>();
             BufferLookup<Slow> slowLookup = SystemAPI.GetBufferLookup<Slow>();
+            var displacement = SystemAPI.GetComponentLookup<ForcedDisplacement>();
             
             EntityCommandBuffer ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>().CreateCommandBuffer(state.WorldUnmanaged);
 
             float deltaTime = SystemAPI.Time.DeltaTime;
 
             using NativeList<EnemySpatialEntry> targets = new NativeList<EnemySpatialEntry>(Allocator.Temp);
+
+            using var candidates = new NativeList<EnemySpatialEntry>(Allocator.Temp);
+            using var nearby = new NativeList<EnemySpatialEntry>(Allocator.Temp);
 
             foreach (var (zone, entity)in SystemAPI.Query<RefRW<EarthquakeZone>>()
                          .WithEntityAccess())
@@ -52,6 +59,14 @@ namespace ShamanSurvivor.Runtime
                     continue;
                 }
                 
+                if (zone.ValueRO.Evolution == EvolutionId.Earthquake_WanderingRift)
+                    WanderingRiftUtility.Move(ref zone.ValueRW, deltaTime, grid, candidates, nearby, deadLookup);
+                if (zone.ValueRO.Evolution == EvolutionId.Earthquake_StalagmiteField && !zone.ValueRO.FieldImpactDone)
+                {
+                    EarthquakeFieldUtility.Impact(zone.ValueRO, grid, targets, ref healthLookup,
+                        ref damageLookup, ref deadLookup, ref displacement);
+                    zone.ValueRW.FieldImpactDone = true;
+                }
                 targets.Clear();
                 SpatialQuery.CollectInRadius(grid, zone.ValueRO.Position, zone.ValueRO.Radius, targets);
                 float tickInterval = math.max(0.01f, zone.ValueRO.TickInterval);
@@ -68,6 +83,7 @@ namespace ShamanSurvivor.Runtime
                 }
 
                 zone.ValueRW.TickTimer = tickTimer;
+                zone.ValueRW.VisualTick += (uint)damageTicks;
 
                 EarthquakeZone zoneData = zone.ValueRO;
 

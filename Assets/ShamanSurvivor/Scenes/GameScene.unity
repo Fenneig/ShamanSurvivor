@@ -358,6 +358,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &149538597
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 149538598}
+  - component: {fileID: 149538599}
+  m_Layer: 0
+  m_Name: StalagmitePresenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &149538598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 149538597}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 757516665}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &149538599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 149538597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f505125b15644c4885ecc2fed3466a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.StalagmitePresenter
+  _prefab: {fileID: 2213173874985632740, guid: 63844067f31a49b478f51dc827a70be1, type: 3}
+  _prewarmCount: 24
+  _z: -0.2
+  _riseDuration: 0.15
+  _breakDuration: 0.3
+  _maxParticleTail: 2
 --- !u!1 &163961670
 GameObject:
   m_ObjectHideFlags: 0
@@ -762,6 +812,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.EarthquakeZonePresenter
   _viewPrefab: {fileID: 1589699017907910828, guid: 4c2ab5b2fda933d4189f15a11ded295e, type: 3}
+  _epicenterPrefab: {fileID: 0}
+  _riftPrefab: {fileID: 0}
   _prewarmCount: 8
   _zPosition: -0.2
 --- !u!1 &285494554
@@ -1488,6 +1540,8 @@ Transform:
   - {fileID: 320666622}
   - {fileID: 1863869709}
   - {fileID: 285494555}
+  - {fileID: 1382091349}
+  - {fileID: 149538598}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &775090784
@@ -2404,6 +2458,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1360820089}
   m_CullTransparentMesh: 1
+--- !u!1 &1382091348
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1382091349}
+  - component: {fileID: 1382091350}
+  m_Layer: 0
+  m_Name: EarthquakeZonePresenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1382091349
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382091348}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 757516665}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1382091350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1382091348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48e02a7631a44216bc80c41eb7e3f683, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ShamanSurvivor.Presentation::ShamanSurvivor.Presentation.EarthquakeZonePresenter
+  _viewPrefab: {fileID: 1589699017907910828, guid: 4c2ab5b2fda933d4189f15a11ded295e, type: 3}
+  _epicenterPrefab: {fileID: 3944026269574772188, guid: af4addc6c013c4d43882a15c1839162e, type: 3}
+  _riftPrefab: {fileID: 5975787663812762176, guid: a791ced714d75944f9eb627d045cee84, type: 3}
+  _prewarmCount: 8
+  _zPosition: -0.2
 --- !u!1 &1390784911
 GameObject:
   m_ObjectHideFlags: 0
@@ -3806,7 +3909,6 @@ MonoBehaviour:
   _prewarmPerEffect: 8
   _maxEffectsPerKind: 64
   _lifetime: 0.12
-  _jumpDelay: 0.035
   _width: 0.15
   _jitter: 0.25
   _pointCount: 7

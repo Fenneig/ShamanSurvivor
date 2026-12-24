@@ -5,6 +5,8 @@ namespace ShamanSurvivor.Runtime
 {
     public struct StoneWall : IComponentData
     {
+        public bool IsStalagmite;
+        public float VisualScale;
         public float2 Position;
         public float2 Normal;
         public float HalfWidth;

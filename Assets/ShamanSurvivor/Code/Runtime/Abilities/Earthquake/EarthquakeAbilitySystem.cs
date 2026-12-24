@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Shared;
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -11,9 +11,13 @@ namespace ShamanSurvivor.Runtime
     [UpdateInGroup(typeof(GameAbilitySystemGroup))]
     public partial struct EarthquakeAbilitySystem : ISystem
     {
+        private Random _random;
+        private EntityQuery _obstacles;
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            _random = new Random(0xA341316Cu);
+            _obstacles = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
             state.RequireForUpdate<PlayerTag>();
             state.RequireForUpdate<AbilityCatalogTag>();
             state.RequireForUpdate<EarthquakeDefinition>();
@@ -113,6 +117,31 @@ namespace ShamanSurvivor.Runtime
             EpicenterUtility.ApplySnapshot(
                 ref zoneData, player, epicenterDefinitions, evolvedAbilities, catalog);
 
+            if (evolvedAbilities.HasBuffer(player))
+                zoneData.Evolution = AbilityEvolutionUtility.GetEvolution(evolvedAbilities[player], AbilityId.Earthquake);
+
+            if (zoneData.Evolution == EvolutionId.Earthquake_WanderingRift &&
+                SystemAPI.HasComponent<WanderingRiftDefinition>(catalog))
+            {
+                zoneData.Rift = SystemAPI.GetComponent<WanderingRiftDefinition>(catalog);
+                zoneData.Radius *= math.max(0.1f, zoneData.Rift.SizeMultiplier);
+                zoneData.DamagePerTick *= math.max(0f, zoneData.Rift.DamageMultiplier);
+                zoneData.RiftTarget = zoneData.Position;
+            }
+            if (zoneData.Evolution == EvolutionId.Earthquake_StalagmiteField &&
+                SystemAPI.HasComponent<StalagmiteFieldDefinition>(catalog))
+            {
+                zoneData.Field = SystemAPI.GetComponent<StalagmiteFieldDefinition>(catalog);
+                zoneData.Radius *= math.max(0.1f, zoneData.Field.SizeMultiplier);
+                int maxCount = math.clamp(zoneData.Field.MaxCount, 1, 32);
+                float count = zoneData.Field.Count;
+                if (zoneData.Field.ScaleCountWithSize)
+                    count *= zoneData.Radius / math.max(0.01f, earthquake.Radius);
+                zoneData.Field.Count = (int)math.round(math.clamp(count, 1f, maxCount));
+                zoneData.Field.KnockbackDistance *= math.max(0f, 1 + effectBonus);
+                using var obstacles = _obstacles.ToComponentDataArray<StoneWall>(Allocator.Temp);
+                EarthquakeFieldUtility.SpawnObstacles(ecb, ref zoneData, ref _random, obstacles);
+            }
             ecb.AddComponent(zone, zoneData);
 
             abilityState.CooldownRemaining = cooldown;

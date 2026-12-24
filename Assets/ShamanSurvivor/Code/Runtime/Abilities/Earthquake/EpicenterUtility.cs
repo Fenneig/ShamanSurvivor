@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Shared;
+using ShamanSurvivor.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -17,7 +17,7 @@ namespace ShamanSurvivor.Runtime
             zone.CenterDamageMultiplier = 1f;
             zone.CenterSlowMultiplier = 1f;
 
-            if (!evolvedAbilities.HasBuffer(player) || !AbilityEvolutionUtility.IsEvolved(evolvedAbilities[player], AbilityId.Earthquake))
+            if (!evolvedAbilities.HasBuffer(player) || AbilityEvolutionUtility.GetEvolution(evolvedAbilities[player], AbilityId.Earthquake) != EvolutionId.Earthquake_Epicenter)
                 return;
 
             Entity owner = definitions.HasComponent(player) ? player : catalog;

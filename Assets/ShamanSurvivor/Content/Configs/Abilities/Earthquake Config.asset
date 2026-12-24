@@ -25,3 +25,18 @@ MonoBehaviour:
   Epicenter:
     CenterDamageMultiplier: 2
     CenterSlowMultiplier: 5
+  WanderingRift:
+    Speed: 2
+    SearchRadius: 8
+    RetargetInterval: 0.25
+    DamageMultiplier: 1
+    SizeMultiplier: 1
+  StalagmiteField:
+    Count: 6
+    SizeMultiplier: 2
+    PlacementFraction: 0.65
+    ObstacleRadius: 0.35
+    ImpactRadius: 0.75
+    DamageMultiplier: 1
+    KnockbackDistance: 1
+    KnockbackSpeed: 5

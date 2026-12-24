@@ -4,7 +4,6 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using ShamanSurvivor.Shared;
-using UnityEngine;
 using Random = Unity.Mathematics.Random;
 
 namespace ShamanSurvivor.Runtime

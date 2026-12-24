@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Configs;
+using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
 using Unity.Entities;
 
@@ -10,6 +10,26 @@ namespace ShamanSurvivor.Authoring
         {
             BakeBaseAbility(config, baker, catalog);
             BakeEpicenter(config, baker, catalog);
+            var rift = config.WanderingRift ?? new WanderingRiftConfig();
+            baker.AddComponent(catalog, new WanderingRiftDefinition
+            {
+                Speed = rift.Speed, SearchRadius = rift.SearchRadius,
+                RetargetInterval = rift.RetargetInterval, DamageMultiplier = rift.DamageMultiplier,
+                SizeMultiplier = rift.SizeMultiplier
+            });
+            var field = config.StalagmiteField ?? new StalagmiteFieldConfig();
+            baker.AddComponent(catalog, new StalagmiteFieldDefinition
+            {
+                Count = field.Count, SpawnRadiusFraction = field.SpawnRadiusFraction,
+                ScaleCountWithSize = field.ScaleCountWithSize, MaxCount = field.MaxCount,
+                MinSpacing = field.MinSpacing, MaxSpawnAttempts = field.MaxSpawnAttempts,
+                RandomRotation = field.RandomRotation, MinVisualScale = field.MinVisualScale,
+                MaxVisualScale = field.MaxVisualScale,
+                SizeMultiplier = field.SizeMultiplier,
+                ObstacleRadius = field.ObstacleRadius, ImpactRadius = field.ImpactRadius,
+                DamageMultiplier = field.DamageMultiplier, KnockbackDistance = field.KnockbackDistance,
+                KnockbackSpeed = field.KnockbackSpeed
+            });
         }
 
         private static void BakeBaseAbility(EarthquakeConfig config, IBaker baker, Entity catalog)

@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Runtime;
 using UnityEngine;
 
 namespace ShamanSurvivor.Configs
@@ -18,5 +18,7 @@ namespace ShamanSurvivor.Configs
 
         [Header("Evolutions:")]
         public EpicenterConfig Epicenter = new();
+        public WanderingRiftConfig WanderingRift = new();
+        public StalagmiteFieldConfig StalagmiteField = new();
     }
 }

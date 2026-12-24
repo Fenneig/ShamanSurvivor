@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Runtime;
 using UnityEngine;
 
 namespace ShamanSurvivor.Presentation
@@ -27,6 +27,7 @@ namespace ShamanSurvivor.Presentation
         private Vector2[] _unitCircle;
         private Vector3[] _positions;
 
+        [SerializeField] private EarthquakeEvolutionView _evolution;
         private float _lastRadius = -1f;
 
         private void Awake()
@@ -55,7 +56,7 @@ namespace ShamanSurvivor.Presentation
             line.widthMultiplier = width;
         }
 
-        public void Sync(in EarthquakeZone zone, float zPosition)
+        public void Sync(in EarthquakeZone zone, float zPosition, float dt = 0f)
         {
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
@@ -88,6 +89,7 @@ namespace ShamanSurvivor.Presentation
             SetSpriteColor(_cracks, _crackColor, fade * (0.55f + 0.45f * impactBrightness));
             SetLineColor(_boundaryRing, _boundaryColor, fade);
             SetLineColor(_pulseRing, _pulseColor, fade * pulseAlpha);
+            if (_evolution != null) _evolution.Sync(zone, fade, dt);
         }
 
         private void BuildCircle(LineRenderer line, float radius)
@@ -134,6 +136,7 @@ namespace ShamanSurvivor.Presentation
         public void Hide()
         {
             _lastRadius = -1f;
+            if (_evolution != null) _evolution.ResetView();
             gameObject.SetActive(false);
         }
     }

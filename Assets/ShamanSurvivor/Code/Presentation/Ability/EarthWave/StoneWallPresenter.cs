@@ -91,6 +91,7 @@ namespace ShamanSurvivor.Presentation
             for (int i = 0; i < entities.Length; i++)
             {
                 StoneWall wall = walls[i];
+                if (wall.IsStalagmite) continue;
                 if (wall.RemainingDuration <= 0f) continue;
                 Entity entity = entities[i];
                 _seen.Add(entity);

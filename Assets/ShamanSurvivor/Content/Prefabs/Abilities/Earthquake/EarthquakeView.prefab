@@ -224,7 +224,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 815901a00b933d04092b10c34528d177, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.6509804}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -458,7 +458,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0f1ffdd606870fd4d846e5aead71e00c, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.8509804}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -528,3 +528,4 @@ MonoBehaviour:
   _boundaryColor: {r: 0.85, g: 0.6, b: 0.35, a: 0.5}
   _pulseColor: {r: 1, g: 0.75, b: 0.4, a: 0.85}
   _fadeOutDuration: 0.3
+  _evolution: {fileID: 0}
