@@ -96,6 +96,12 @@ namespace ShamanSurvivor.Presentation
             }
             active.View.SetTailEnabled(_showTails);
             active.View.Render(position, angle, scale, dt);
+            if (active.View.TryGetComponent<EarthWaveVisual>(out var earth) &&
+                _manager.HasComponent<EarthWave>(entity))
+            {
+                var wave = _manager.GetComponentData<EarthWave>(entity);
+                earth.Render(wave, scale);
+            }
             if (active.View.TryGetComponent<WaterWaveVisual>(out var water) &&
                 _manager.HasComponent<WaterWave>(entity))
             {
