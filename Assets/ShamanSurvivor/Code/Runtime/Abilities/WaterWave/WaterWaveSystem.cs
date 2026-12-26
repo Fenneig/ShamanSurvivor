@@ -128,8 +128,17 @@ namespace ShamanSurvivor.Runtime
 
                         displacement.Direction = p.Direction;
                         
-                        if (split) 
+                        if (split)
+                        {
                             effectiveKnockback *= settings.SplitKnockbackDistanceMultiplier;
+                            float2 side = new float2(-p.Direction.y, p.Direction.x);
+                            float lateral = math.dot(target.Position - start, side);
+                            float sign = math.abs(lateral) <= 0.0001f
+                                ? ((target.Entity.Index & 1) == 0 ? 1f : -1f)
+                                : math.sign(lateral);
+                            float slope = WaterWaveSplitUtility.Slope(settings.SplitOpeningAngle);
+                            displacement.Direction = math.normalizesafe(side * sign - p.Direction * slope, p.Direction);
+                        }
                         
                         displacement.RemainingDistance = effectiveKnockback;
                         displacement.Speed = wave.ValueRO.KnockbackSpeed * (split ? settings.SplitKnockbackSpeedMultiplier : 1f);
