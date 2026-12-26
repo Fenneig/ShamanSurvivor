@@ -31,7 +31,8 @@ namespace ShamanSurvivor.Runtime
             var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.TempJob);
             var job = new MoveEnemiesJob
             {
-                ResistanceLookup = SystemAPI.GetComponentLookup<KnockbackResistance>(true),
+                StunLookup = SystemAPI.GetComponentLookup<Stun>(true),
+                ResistanceLookup = SystemAPI.GetComponentLookup<ControlResistance>(true),
                 DisplacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(),
                 Walls = walls,
                 DeltaTime = SystemAPI.Time.DeltaTime,

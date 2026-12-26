@@ -19,6 +19,8 @@ namespace ShamanSurvivor.Shared
         Earthquake_WanderingRift = 502,
         Earthquake_StalagmiteField = 503,
         EarthWave_StoneWall = 601,
+        EarthWave_Petrification = 602,
+        EarthWave_TectonicStrike = 603,
         TidalAura_OceanStorm = 701,
         TidalAura_TidalWave = 702,
         TidalAura_DeepPressure = 703,

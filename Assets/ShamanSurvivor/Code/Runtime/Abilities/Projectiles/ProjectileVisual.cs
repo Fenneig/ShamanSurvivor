@@ -7,5 +7,6 @@ namespace ShamanSurvivor.Runtime
     {
         public AbilityId Ability;
         public EvolutionId Evolution;
+        public byte Variant;
     }
 }

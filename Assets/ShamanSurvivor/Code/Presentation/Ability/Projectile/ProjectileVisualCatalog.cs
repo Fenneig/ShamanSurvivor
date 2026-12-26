@@ -12,6 +12,7 @@ namespace ShamanSurvivor.Presentation
         {
             public AbilityId Ability;
             public EvolutionId Evolution;
+            public byte Variant;
             public ProjectileView Prefab;
         }
 

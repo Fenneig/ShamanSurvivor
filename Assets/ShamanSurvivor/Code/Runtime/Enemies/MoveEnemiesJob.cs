@@ -10,7 +10,8 @@ namespace ShamanSurvivor.Runtime
     [WithAll(typeof(EnemyTag))]
     public partial struct MoveEnemiesJob : IJobEntity
     {
-        [ReadOnly] public ComponentLookup<KnockbackResistance> ResistanceLookup;
+        [ReadOnly] public ComponentLookup<ControlResistance> ResistanceLookup;
+        [ReadOnly] public ComponentLookup<Stun> StunLookup;
 
         [NativeDisableParallelForRestriction] public ComponentLookup<ForcedDisplacement> DisplacementLookup;
         [ReadOnly] public NativeArray<StoneWall> Walls;
@@ -28,15 +29,15 @@ namespace ShamanSurvivor.Runtime
             float2 toTarget = TargetPosition - position;
             float distance = math.length(toTarget);
             float remaining = math.max(0f, distance - TargetRadius - hitRadius.Value);
-            float speed = math.max(0f, movement.Speed * (1f - SlowUtility.GetStrongest(slowEffects)));
+            float resistance = StunUtility.GetResistance(entity, ResistanceLookup);
+            float speed = math.max(0f, movement.Speed * (1f - SlowUtility.GetStrongest(slowEffects) * (1f - resistance)));
+            if (StunUtility.IsActive(entity, StunLookup)) speed = 0f;
             float2 ownVelocity = math.normalizesafe(toTarget) * speed;
             float2 forcedVelocity = float2.zero;
 
             if (DisplacementLookup.HasComponent(entity))
             {
                 var displacement = DisplacementLookup[entity];
-                float resistance = ResistanceLookup.HasComponent(entity)
-                    ? math.saturate(ResistanceLookup[entity].Value) : 0f;
                 bool active = displacement.RemainingDistance > 0f && displacement.Speed > 0f && resistance < 1f;
                 if (active)
                     ownVelocity *= resistance;

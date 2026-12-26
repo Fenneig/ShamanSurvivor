@@ -23,6 +23,7 @@ namespace ShamanSurvivor.Runtime
         public void OnUpdate(ref SystemState state)
         {
             float deltaTime = SystemAPI.Time.DeltaTime;
+            var stunLookup = SystemAPI.GetComponentLookup<Stun>(true);
             var displacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(true);
             
             Entity playerEntity = SystemAPI.GetSingletonEntity<PlayerTag>();
@@ -44,6 +45,7 @@ namespace ShamanSurvivor.Runtime
                 
                 damage.CooldownRemaining = math.max(0f, damage.CooldownRemaining - deltaTime);
                 
+                if (StunUtility.IsActive(entity, stunLookup)) continue;
                 if (displacementLookup.HasComponent(entity) && displacementLookup[entity].BlocksContactDamage)
                     continue;
                 

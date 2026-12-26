@@ -320,6 +320,10 @@ PrefabInstance:
       propertyPath: '_evolvableAbilities.Array.data[2]'
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3188840846965669177, guid: 58a9843a7200fa64ab071bd9b182bd26, type: 3}
+      propertyPath: _startAbility
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4179605252965668907, guid: 58a9843a7200fa64ab071bd9b182bd26, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -208,6 +208,17 @@ namespace ShamanSurvivor.Runtime
                 if (definition.Ability == AbilityId.WaterWave)
                     WaterWaveEvolutionSpawnUtility.Apply(ecb, entity, evolution, waterSettings);
 
+                if (evolution == EvolutionId.EarthWave_Petrification || evolution == EvolutionId.EarthWave_TectonicStrike)
+                {
+                    Entity catalog = SystemAPI.GetSingletonEntity<AbilityCatalogTag>();
+                    if (SystemAPI.HasComponent<EarthWaveEvolutionDefinition>(catalog))
+                    {
+                        var settings = SystemAPI.GetComponent<EarthWaveEvolutionDefinition>(catalog);
+                        bool petrification = evolution == EvolutionId.EarthWave_Petrification;
+                        if (petrification) projectile.Damage *= settings.PetrificationDamage;
+                        ecb.AddComponent(entity, new EarthWaveEvolutionSnapshot { Settings = settings, Prefab = prefab, Petrification = petrification });
+                    }
+                }
                 ecb.SetComponent(entity, projectile);
                 ecb.SetComponent(entity, snapshot);
             }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Earth Wave Config
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.EarthWaveConfig
   Ability: 5
-  Damage: 10
+  Damage: 2.5
   DamageElement: 4
   Range: 8
   AttackInterval: 3
@@ -25,3 +25,16 @@ MonoBehaviour:
   HalfDepth: 0.5
   SlowAmount: 0.25
   SlowDuration: 2
+  StoneWall:
+    Duration: 3
+    WidthMultiplier: 1
+    Thickness: 0.4
+  Petrification:
+    Duration: 1.5
+    DamageMultiplier: 1
+  TectonicStrike:
+    SplitAngle: 90
+    SizeMultiplier: 0.5
+    DistanceMultiplier: 0.5
+    DamageMultiplier: 1
+    SpeedMultiplier: 1

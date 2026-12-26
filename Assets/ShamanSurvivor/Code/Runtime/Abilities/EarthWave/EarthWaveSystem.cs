@@ -1,3 +1,4 @@
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -9,6 +10,7 @@ namespace ShamanSurvivor.Runtime
 {
     [UpdateInGroup(typeof(GameCombatSystemGroup))]
     [UpdateBefore(typeof(DamageApplySystem))]
+    [UpdateBefore(typeof(EnemyMovementSystem))]
     public partial struct EarthWaveSystem : ISystem
     {
         public void OnCreate(ref SystemState state)
@@ -37,8 +39,14 @@ namespace ShamanSurvivor.Runtime
                 .CreateCommandBuffer(state.WorldUnmanaged);
 
             float deltaTime = SystemAPI.Time.DeltaTime;
+            state.EntityManager.CompleteDependencyBeforeRW<Stun>();
+            var stun = SystemAPI.GetComponentLookup<Stun>();
+            var resistance = SystemAPI.GetComponentLookup<ControlResistance>(true);
+            var evolutions = SystemAPI.GetComponentLookup<EarthWaveEvolutionSnapshot>(true);
+            var prefabTransforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var walls = SystemAPI.GetComponentLookup<StoneWallSnapshot>(true);
 
+            bool hasQueue = SystemAPI.TryGetSingletonEntity<PresentationEventQueueTag>(out var queue) && SystemAPI.HasBuffer<TectonicSplitVisualEvent>(queue);
             using NativeList<EnemySpatialEntry> targets = new(Allocator.Temp);
 
             foreach (var (transform,
@@ -95,6 +103,11 @@ namespace ShamanSurvivor.Runtime
                     if (deadLookup.IsComponentEnabled(target))
                         continue;
 
+                    if (evolutions.HasComponent(entity) && evolutions[entity].Petrification)
+                    {
+                        StunUtility.Apply(target, evolutions[entity].Settings.StunDuration * snapshot.ValueRO.DurationMultiplier, ref stun, resistance, StunVisualKind.Petrification);
+                        continue;
+                    }
                     if (!slowLookup.HasBuffer(target))
                         continue;
 
@@ -126,6 +139,16 @@ namespace ShamanSurvivor.Runtime
                             Duration = settings.Duration,
                             RemainingDuration = settings.Duration
                         });
+                    }
+                    if (flight.End.Reason == ProjectileEndReason.TravelDistance && evolutions.HasComponent(entity))
+                    {
+                        var evolution = evolutions[entity];
+                        if (!evolution.Petrification && !evolution.Secondary && prefabTransforms.HasComponent(evolution.Prefab))
+                            {
+                            EarthWaveEvolutionSpawnUtility.Split(ecb, evolution, prefabTransforms[evolution.Prefab], newPosition, p, snapshot.ValueRO, flight);
+                            if (hasQueue)
+                                ecb.AppendToBuffer(queue, new TectonicSplitVisualEvent { Position = end, Size = snapshot.ValueRO.SizeMultiplier });
+                        }
                     }
                     ecb.DestroyEntity(entity);
                 }

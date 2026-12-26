@@ -15,37 +15,61 @@ MonoBehaviour:
   _entries:
   - Ability: 0
     Evolution: 0
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: d72baca30af6097448eae2779a847bc8, type: 3}
   - Ability: 0
     Evolution: 101
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: d72baca30af6097448eae2779a847bc8, type: 3}
   - Ability: 0
     Evolution: 102
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: 325098767ec5fd34c84419a6674e4476, type: 3}
   - Ability: 0
     Evolution: 103
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: 12929df7e5765624cb501dc0a59ceff7, type: 3}
   - Ability: 1
     Evolution: 0
+    Variant: 0
     Prefab: {fileID: 2838294825699595384, guid: 816c0b7b979a55541affaade6e9a3ab2, type: 3}
   - Ability: 1
     Evolution: 201
+    Variant: 0
     Prefab: {fileID: 2838294825699595384, guid: 20a9072757e1a534db46c6f175e6c2f5, type: 3}
   - Ability: 1
     Evolution: 202
+    Variant: 0
     Prefab: {fileID: 2838294825699595384, guid: 947a6f808e0efb14abcd647126f54acb, type: 3}
   - Ability: 1
     Evolution: 203
+    Variant: 0
     Prefab: {fileID: 2838294825699595384, guid: b96aa8310200d8e40bac66c23f52eec1, type: 3}
   - Ability: 2
     Evolution: 0
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: b14e1c8acbeecb344ae352f37dfe3df0, type: 3}
   - Ability: 2
     Evolution: 401
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: 2de2bae98be8ebe41b0325e2168c386a, type: 3}
   - Ability: 2
     Evolution: 402
+    Variant: 0
     Prefab: {fileID: 5429709577871460574, guid: 8fb78a4cd030f7d47b78154c14c12368, type: 3}
   - Ability: 2
     Evolution: 403
+    Variant: 0
     Prefab: {fileID: 2989623579316945236, guid: 154f26ee99229524ba2a955df2282555, type: 3}
+  - Ability: 5
+    Evolution: 602
+    Variant: 0
+    Prefab: {fileID: 6229671668679508405, guid: 9dc3e41cc0559904f8fa393134810824, type: 3}
+  - Ability: 5
+    Evolution: 603
+    Variant: 0
+    Prefab: {fileID: 7039174466899854855, guid: e357de0352e3bdf42a1ed62310ad14c9, type: 3}
+  - Ability: 5
+    Evolution: 603
+    Variant: 1
+    Prefab: {fileID: 6460186289341501986, guid: 00e468a556ffda141be35f99b432cc82, type: 3}

@@ -55,7 +55,7 @@ MonoBehaviour:
   _shadow: {fileID: 21300000, guid: 168588cf93fd86744a88b867d2e8e19f, type: 3}
   _cracks: {fileID: 21300000, guid: 5ca0fcc2db5e2044bb6818e8bda277e4, type: 3}
   _maxSegments: 64
-  _sortingLayer: Default
+  _sortingLayer: VFX_Above
   _sortingOrder: 10
   _shadowWidth: 1.1
   _shadowDepth: 1.4

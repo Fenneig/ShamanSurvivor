@@ -2,7 +2,7 @@ using Unity.Entities;
 
 namespace ShamanSurvivor.Runtime
 {
-    public struct KnockbackResistance : IComponentData
+    public struct ControlResistance : IComponentData
     {
         public float Value;
     }

@@ -9,6 +9,18 @@ namespace ShamanSurvivor.Authoring
     {
         protected override void Bake(EarthWaveConfig config, IBaker baker, Entity catalog)
         {
+            var petrification = config.Petrification ?? new PetrificationSettings();
+            var tectonic = config.TectonicStrike ?? new TectonicStrikeSettings();
+            baker.AddComponent(catalog, new EarthWaveEvolutionDefinition
+            {
+                StunDuration = math.max(0f, petrification.Duration),
+                PetrificationDamage = math.max(0f, petrification.DamageMultiplier),
+                SplitAngle = math.clamp(tectonic.SplitAngle, 0f, 180f),
+                SizeMultiplier = math.max(0.01f, tectonic.SizeMultiplier),
+                DistanceMultiplier = math.max(0.01f, tectonic.DistanceMultiplier),
+                DamageMultiplier = math.max(0f, tectonic.DamageMultiplier),
+                SpeedMultiplier = math.max(0.01f, tectonic.SpeedMultiplier)
+            });
             var settings = config.StoneWall;
             if (settings == null) return;
             baker.AddComponent(catalog, new StoneWallDefinition

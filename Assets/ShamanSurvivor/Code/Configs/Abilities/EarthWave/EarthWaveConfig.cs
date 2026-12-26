@@ -15,5 +15,7 @@ namespace ShamanSurvivor.Configs
 
         [Header("Evolution: Stone Wall")]
         public StoneWallSettings StoneWall = new();
+        public PetrificationSettings Petrification = new();
+        public TectonicStrikeSettings TectonicStrike = new();
     }
 }

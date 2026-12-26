@@ -9,6 +9,7 @@ namespace ShamanSurvivor.Authoring
     public sealed class PlayerAuthoring : MonoBehaviour
     {
         [SerializeField] private PlayerConfig _config;
+        [SerializeField] private AbilityId _startAbility;
         
         private class PlayerBaker : Baker<PlayerAuthoring>
         {
@@ -32,7 +33,7 @@ namespace ShamanSurvivor.Authoring
                 });
                 AddBuffer<UpgradeProgress>(entity);
                 DynamicBuffer<AbilityState> abilities = AddBuffer<AbilityState>(entity);
-                abilities.Add(new AbilityState { Ability = AbilityId.Earthquake, CooldownRemaining = 0, CooldownDuration = 0});
+                abilities.Add(new AbilityState { Ability = authoring._startAbility, CooldownRemaining = 0, CooldownDuration = 0});
                 AddBuffer<PassiveProgress>(entity);
                 
                 AddComponent(entity, new LightningShieldOrbitState

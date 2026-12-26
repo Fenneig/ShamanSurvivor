@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Entities;
 
 namespace ShamanSurvivor.Runtime
@@ -25,6 +25,7 @@ namespace ShamanSurvivor.Runtime
                     if (effect.RemainingDuration <= 0f)
                     {
                         buffer.RemoveAtSwapBack(i);
+                        i--;
                         continue;
                     }
 

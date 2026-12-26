@@ -59,3 +59,24 @@ MonoBehaviour:
     Frame: {fileID: 21300000, guid: 56fabf069a6092242a4102b2b59dc04e, type: 3}
     OverrideNameColor: 0
     NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 602
+    DisplayName: "\u041E\u043A\u0430\u043C\u0435\u043D\u0435\u043D\u0438\u0435"
+    Description: "\u0412\u043C\u0435\u0441\u0442\u043E \u0437\u0430\u043C\u0435\u0434\u043B\u0435\u043D\u0438\u044F
+      \u043E\u0433\u043B\u0443\u0448\u0435\u043D\u0438\u0435: \u0432\u0440\u0430\u0433
+      \u043D\u0435 \u0434\u0432\u0438\u0436\u0435\u0442\u0441\u044F \u0438 \u043D\u0435
+      \u0430\u0442\u0430\u043A\u0443\u0435\u0442."
+    Icon: {fileID: 21300000, guid: 3eda3db5bdc691e4292f90dc63e789c5, type: 3}
+    Frame: {fileID: 21300000, guid: 56fabf069a6092242a4102b2b59dc04e, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}
+  - Evolution: 603
+    DisplayName: "\u0422\u0435\u043A\u0442\u043E\u043D\u0438\u0447\u0435\u0441\u043A\u0438\u0439
+      \u0443\u0434\u0430\u0440"
+    Description: "\u0412 \u043A\u043E\u043D\u0446\u0435 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u0439
+      \u0432\u043E\u043B\u043D\u044B \u0434\u0432\u0435 \u043E\u0434\u043D\u043E\u0432\u0440\u0435\u043C\u0435\u043D\u043D\u043E
+      \u0440\u0430\u0441\u0445\u043E\u0434\u044F\u0449\u0438\u0435\u0441\u044F \u043F\u0435\u0440\u043F\u0435\u043D\u0434\u0438\u043A\u0443\u043B\u044F\u0440\u043D\u044B\u0435
+      \u0432\u043E\u043B\u043D\u044B, \u0443\u0440\u043E\u043D \u0438 \u043E\u0442\u0442\u0430\u043B\u043A\u0438\u0432\u0430\u043D\u0438\u0435."
+    Icon: {fileID: 21300000, guid: 04386e27eab14d24698f2bcc220fc635, type: 3}
+    Frame: {fileID: 21300000, guid: 56fabf069a6092242a4102b2b59dc04e, type: 3}
+    OverrideNameColor: 0
+    NameColor: {r: 1, g: 1, b: 1, a: 1}

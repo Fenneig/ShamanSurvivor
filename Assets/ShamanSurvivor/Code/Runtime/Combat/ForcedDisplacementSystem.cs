@@ -22,7 +22,7 @@ namespace ShamanSurvivor.Runtime
         {
             float deltaTime = SystemAPI.Time.DeltaTime;
             using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
-            var resistanceLookup = SystemAPI.GetComponentLookup<KnockbackResistance>(true);
+            var resistanceLookup = SystemAPI.GetComponentLookup<ControlResistance>(true);
             var enemyLookup = SystemAPI.GetComponentLookup<EnemyTag>(true);
             var radiusLookup = SystemAPI.GetComponentLookup<HitRadius>(true);
 

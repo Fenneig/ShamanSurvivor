@@ -22,7 +22,7 @@ namespace ShamanSurvivor.Presentation
             public ProjectileView View;
         }
 
-        private readonly Dictionary<(AbilityId, EvolutionId), ProjectileView> _prefabs = new();
+        private readonly Dictionary<(AbilityId, EvolutionId, byte), ProjectileView> _prefabs = new();
         private readonly Dictionary<ProjectileView, Stack<ProjectileView>> _pools = new();
         private readonly Dictionary<Entity, ActiveView> _active = new();
         private readonly HashSet<Entity> _seen = new();
@@ -38,7 +38,7 @@ namespace ShamanSurvivor.Presentation
             foreach (var entry in _catalog.Entries)
             {
                 if (entry.Prefab == null) continue;
-                _prefabs[(entry.Ability, entry.Evolution)] = entry.Prefab;
+                _prefabs[(entry.Ability, entry.Evolution, entry.Variant)] = entry.Prefab;
                 if (_pools.ContainsKey(entry.Prefab)) continue;
                 var pool = new Stack<ProjectileView>();
                 _pools.Add(entry.Prefab, pool);
@@ -109,8 +109,9 @@ namespace ShamanSurvivor.Presentation
 
         private bool TryGetPrefab(ProjectileVisual visual, out ProjectileView prefab)
         {
-            if (_prefabs.TryGetValue((visual.Ability, visual.Evolution), out prefab)) return true;
-            return _prefabs.TryGetValue((visual.Ability, EvolutionId.None), out prefab);
+            if (_prefabs.TryGetValue((visual.Ability, visual.Evolution, visual.Variant), out prefab)) return true;
+            if (_prefabs.TryGetValue((visual.Ability, visual.Evolution, (byte)0), out prefab)) return true;
+            return _prefabs.TryGetValue((visual.Ability, EvolutionId.None, (byte)0), out prefab);
         }
 
         private ProjectileView CreateView(ProjectileView prefab)

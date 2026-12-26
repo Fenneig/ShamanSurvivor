@@ -18,6 +18,7 @@ namespace ShamanSurvivor.Authoring
                 AddBuffer<DamageNumberVisualEvent>(entity);
                 AddBuffer<LightningShieldVisualEvent>(entity);
                 AddBuffer<LavaImpactVisualEvent>(entity);
+                AddBuffer<TectonicSplitVisualEvent>(entity);
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿using ShamanSurvivor.Configs;
+using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -46,6 +46,7 @@ namespace ShamanSurvivor.Authoring
                 AddComponent<Dead>(entity);
                 SetComponentEnabled<Dead>(entity, false);
                 AddBuffer<Slow>(entity);
+                AddComponent<Stun>(entity);
                 
                 AddComponent<LightningRod>(entity);
                 SetComponentEnabled<LightningRod>(entity, false);
