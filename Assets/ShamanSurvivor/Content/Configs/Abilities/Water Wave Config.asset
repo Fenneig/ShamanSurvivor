@@ -19,11 +19,11 @@ MonoBehaviour:
   AttackInterval: 1
   CanUnlock: 1
   ProjectilePrefab: {fileID: 2563423549251992658, guid: 94f516aef5aa3b6488d15a0400d1d967, type: 3}
-  ProjectileSpeed: 8
+  ProjectileSpeed: 6
   ProjectileLifetime: 3
-  KnockbackDistance: 1
-  HalfWidth: 0.5
-  HalfDepth: 0.1
+  KnockbackDistance: 1.5
+  HalfWidth: 0.8
+  HalfDepth: 0.2
   Evolutions:
     ReturnDamageMultiplier: 1
     ReturnSpeedMultiplier: 1
@@ -32,10 +32,10 @@ MonoBehaviour:
     WhirlpoolPullSpeed: 3
     WhirlpoolDamageMultiplier: 0.25
     WhirlpoolDamageInterval: 0.5
-    SplitOpeningAngle: 70
-    SplitInitialWidthMultiplier: 0.5
+    SplitOpeningAngle: 80
+    SplitInitialWidthMultiplier: 1.2
     SplitMaxWidthMultiplier: 3
-    SplitExpansionSpeed: 5
+    SplitFullExpansionDistanceFraction: 0.7
     SplitDamageMultiplier: 1
     SplitKnockbackDistanceMultiplier: 3
     SplitKnockbackSpeedMultiplier: 1
