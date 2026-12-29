@@ -5,7 +5,6 @@ using Unity.Mathematics;
 
 namespace ShamanSurvivor.Runtime
 {
-    // Main-thread combat context; no persistent allocations or structural changes.
     internal struct LightningCombatContext
     {
         private ComponentLookup<Health> _health;

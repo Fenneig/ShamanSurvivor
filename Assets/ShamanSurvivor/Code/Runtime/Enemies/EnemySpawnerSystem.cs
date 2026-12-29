@@ -1,68 +1,73 @@
-using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
-using UnityEngine;
 using Random = Unity.Mathematics.Random;
+
 namespace ShamanSurvivor.Runtime
 {
     [UpdateInGroup(typeof(GameSpawnSystemGroup))]
+    [UpdateAfter(typeof(RunTimedEventSystem))]
     public partial struct EnemySpawnerSystem : ISystem
     {
         private EntityQuery _enemyQuery;
-        [BurstCompile]
+        private EntityQuery _wallQuery;
+
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<ArenaBounds>();
+            state.RequireForUpdate<CameraBounds>();
+            state.RequireForUpdate<EnemySpawnSettings>();
+            state.RequireForUpdate<RunTime>();
+            state.RequireForUpdate<LevelPhaseState>();
+            state.RequireForUpdate<LevelPhase>();
+            state.RequireForUpdate<LevelPhaseEnemy>();
             state.RequireForUpdate<PlayerTag>();
-            state.RequireForUpdate<EnemySpawner>();
-            _enemyQuery = state.GetEntityQuery(ComponentType.ReadOnly<EnemyTag>());
+            _enemyQuery = state.GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<EnemyTag>() },
+                None = new[] { ComponentType.ReadOnly<Dead>() }
+            });
+            _wallQuery = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
         }
-        [BurstCompile]
+
         public void OnUpdate(ref SystemState state)
         {
-            Entity playerEntity = SystemAPI.GetSingletonEntity<PlayerTag>();
-            float3 playerPosition = SystemAPI.GetComponent<LocalTransform>(playerEntity).Position;
-            float deltaTime = SystemAPI.Time.DeltaTime;
-            ArenaBounds bounds = SystemAPI.GetSingleton<ArenaBounds>();
-            int aliveEnemies = _enemyQuery.CalculateEntityCount();
-            var ecb = new EntityCommandBuffer(Allocator.Temp);
-            foreach (var enemySpawner in SystemAPI.Query<RefRW<EnemySpawner>>())
-            {
-                ref EnemySpawner spawner = ref enemySpawner.ValueRW;
-                if (spawner.SpawnRate <= 0f)
-                    continue;
-                if (aliveEnemies >= spawner.MaxAlive)
-                    continue;
-                spawner.SpawnAccumulator += spawner.SpawnRate * deltaTime;
-                int spawnCount = (int)math.floor(spawner.SpawnAccumulator);
-                if (spawnCount <= 0)
-                    continue;
-                int availableSlots = spawner.MaxAlive - aliveEnemies;
-                spawnCount = math.min(spawnCount, availableSlots);
-                spawner.SpawnAccumulator -= spawnCount;
-                uint seed = math.max(1u, spawner.RandomState);
-                var random = new Random(seed);
-                LocalTransform spawnTransform = SystemAPI.GetComponent<LocalTransform>(spawner.Prefab);
-                float radius = SystemAPI.GetComponent<HitRadius>(spawner.Prefab).Value;
-                int spawned = 0;
-                for (int i = 0; i < spawnCount; i++)
-                {
-                    if (!ArenaSpawnUtility.TryGetPosition(bounds, playerPosition.xy, radius,
-                            spawner.MinSpawnRadius, spawner.MaxSpawnRadius, ref random, out float2 spawnPosition))
-                        continue;
+            var phaseState = SystemAPI.GetSingletonRW<LevelPhaseState>();
+            var phases = SystemAPI.GetSingletonBuffer<LevelPhase>(true);
+            int index = phaseState.ValueRO.Index;
+            if (index < 0 || index >= phases.Length) return;
+            double elapsed = SystemAPI.GetSingleton<RunTime>().Elapsed;
+            double next = phaseState.ValueRO.NextSpawnTime;
+            if (elapsed < next) return;
+            var camera = SystemAPI.GetSingleton<CameraBounds>();
+            if (!camera.Valid) return;
 
-                    spawned++;
-                    Entity enemy = ecb.Instantiate(spawner.Prefab);
-                    spawnTransform.Position = new float3(spawnPosition.x, spawnPosition.y, 0f);
-                    enemy.Set(ecb, spawnTransform);
-                }
-                spawner.RandomState = random.state;
-                aliveEnemies += spawned;
+            LevelPhase phase = phases[index];
+            double interval = phase.SpawnInterval;
+            phaseState.ValueRW.NextSpawnTime = next + (math.floor((elapsed - next) / interval) + 1d) * interval;
+            if (phase.SpawnCount <= 0 || phase.PoolCount <= 0) return;
+            int available = math.max(0, phase.EnemyLimit - _enemyQuery.CalculateEntityCount());
+            int count = math.min(phase.SpawnCount, available);
+            if (count <= 0) return;
+
+            Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();
+            float2 origin = SystemAPI.GetComponent<LocalTransform>(player).Position.xy;
+            var arena = SystemAPI.GetSingleton<ArenaBounds>();
+            var settings = SystemAPI.GetSingleton<EnemySpawnSettings>();
+            var pool = SystemAPI.GetSingletonBuffer<LevelPhaseEnemy>(true);
+            var random = new Random(math.max(1u, phaseState.ValueRO.RandomState));
+            using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
+            using var ecb = new EntityCommandBuffer(Allocator.Temp);
+            for (int i = 0; i < count; i++)
+            {
+                Entity prefab = WeightedEnemyUtility.Select(phase, pool, ref random);
+                if (!EnemySpawnUtility.TryPrepare(state.EntityManager, prefab, phase.ExperienceMultiplier, out var data)) continue;
+                if (!ArenaSpawnUtility.TryGetPosition(arena, camera, settings, origin, data.Radius, walls, ref random, out var position)) continue;
+                EnemySpawnUtility.Spawn(ecb, data, position);
             }
+            phaseState.ValueRW.RandomState = random.state;
             ecb.Playback(state.EntityManager);
-            ecb.Dispose();
         }
     }
 }

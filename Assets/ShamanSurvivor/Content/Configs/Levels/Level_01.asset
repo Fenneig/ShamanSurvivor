@@ -12,11 +12,70 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e2ffe1a71040514386cfb25785a68b7, type: 3}
   m_Name: Level_01
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.LevelConfig
-  MainPhaseDuration: 30
+  ArenaCenter: {x: 0, y: 0}
+  ArenaSize: {x: 200, y: 200}
+  MinSpawnRadius: 7
+  MaxSpawnRadius: 18
+  CameraMargin: 0.5
+  SpawnPositionAttempts: 32
+  RandomSeed: 1
+  EventRetryInterval: 0.25
+  Phases:
+  - Duration: 30
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+      SpawnWeight: 90
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 10
+    SpawnInterval: 1
+    SpawnCount: 3
+    EnemyLimit: 100
+    AttackBudget: 5
+    ExperienceMultiplier: 1
+  - Duration: 30
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+      SpawnWeight: 20
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 40
+    SpawnInterval: 0.5
+    SpawnCount: 2
+    EnemyLimit: 150
+    AttackBudget: 5
+    ExperienceMultiplier: 1
+  - Duration: 300
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+      SpawnWeight: 10
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 90
+    SpawnInterval: 3
+    SpawnCount: 2
+    EnemyLimit: 50
+    AttackBudget: 3
+    ExperienceMultiplier: 0.1
   Events:
-  - Time: 10
-    Type: 0
-  - Time: 20
-    Type: 0
+  - Time: 15
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 10
+    Swarm: 1
   - Time: 30
-    Type: 1
+    EnemyPrefab: {fileID: 8689706146014545016, guid: 4f65f088aa0c7f14089ebb960a06d51f, type: 3}
+    Count: 20
+    Swarm: 0
+  - Time: 45
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 30
+    Swarm: 1
+  - Time: 15
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 10
+    Swarm: 1
+  - Time: 15
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 10
+    Swarm: 1
+  - Time: 120
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 1000
+    Swarm: 0

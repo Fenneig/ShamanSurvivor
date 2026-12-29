@@ -31,8 +31,7 @@ namespace ShamanSurvivor.Runtime
                          RefRO<ProjectileModifierSnapshot>, RefRO<LightningOverloadSnapshot>>()
                      .WithNone<PiercingProjectile>().WithEntityAccess())
             {
-                if (ApplyImpact(projectile.ValueRO, hit.ValueRO, snapshot.ValueRO,
-                        overload.ValueRO, targets, ref combat))
+                if (ApplyImpact(projectile.ValueRO, hit.ValueRO, snapshot.ValueRO, overload.ValueRO, targets, ref combat))
                     ecb.DestroyEntity(entity);
                 else
                     ecb.RemoveComponent<ProjectileHitEvent>(entity);
@@ -44,12 +43,10 @@ namespace ShamanSurvivor.Runtime
             NativeList<EnemySpatialEntry> targets, ref LightningCombatContext combat)
         {
             float damage = projectile.Damage * snapshot.DamageMultiplier;
-            // Preserve the regular projectile rule: if the primary target is already dead, resume flight.
             if (!combat.TryDamage(hit.Target, projectile, damage))
                 return false;
 
             float blastDamage = damage * overload.DamageMultiplier;
-            // The surviving primary target receives the bonus once, even for large enemy colliders.
             combat.TryDamage(hit.Target, projectile, blastDamage);
             SpatialQuery.CollectInRadius(combat.Grid, hit.Position, overload.Radius, targets);
             foreach (EnemySpatialEntry entry in targets)

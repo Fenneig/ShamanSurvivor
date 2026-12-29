@@ -20,9 +20,13 @@ namespace ShamanSurvivor.Runtime
         protected override void OnUpdate()
         {
             if (!_runQuery.IsEmptyIgnoreFilter &&
-                !RunTransitionUtility.CanSimulate(_runQuery.GetSingleton<RunState>())) return;
+                !RunTransitionUtility.CanSimulate(_runQuery.GetSingleton<RunState>()))
+                return;
+            
             if (!_gameFlowQuery.IsEmptyIgnoreFilter &&
-                _gameFlowQuery.GetSingleton<GameFlowState>().Phase != GamePhase.Playing) return;
+                _gameFlowQuery.GetSingleton<GameFlowState>().Phase != GamePhase.Playing) 
+                return;
+           
             base.OnUpdate();
         }
     }
@@ -42,49 +46,39 @@ namespace ShamanSurvivor.Runtime
         protected override void OnUpdate()
         {
             if (!_runQuery.IsEmptyIgnoreFilter &&
-                !RunTransitionUtility.CanSimulate(_runQuery.GetSingleton<RunState>())) return;
+                !RunTransitionUtility.CanSimulate(_runQuery.GetSingleton<RunState>()))
+                return;
+            
             base.OnUpdate();
         }
     }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup), OrderFirst = true)]
-    public partial class GameInputSystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameInputSystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup))]
     [UpdateAfter(typeof(GameInputSystemGroup))]
-    public partial class GameSpawnSystemGroup : ComponentSystemGroup
-    {
-    }
+    [UpdateAfter(typeof(GameMovementSystemGroup))]
+    [UpdateBefore(typeof(GameSpatialSystemGroup))]
+    public partial class GameSpawnSystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup))]
     [UpdateAfter(typeof(GameInputSystemGroup))]
-    public partial class GameMovementSystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameMovementSystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup))]
     [UpdateAfter(typeof(GameMovementSystemGroup))]
-    public partial class GameSpatialSystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameSpatialSystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup))]
     [UpdateAfter(typeof(GameSpatialSystemGroup))]
-    public partial class GameSeparationSystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameSeparationSystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup))]
     [UpdateAfter(typeof(GameSeparationSystemGroup))]
-    public partial class GameAbilitySystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameAbilitySystemGroup : ComponentSystemGroup { }
 
     [UpdateInGroup(typeof(GameSimulationSystemGroup), OrderLast = true)]
     [UpdateAfter(typeof(GameAbilitySystemGroup))]
-    public partial class GameCombatSystemGroup : ComponentSystemGroup
-    {
-    }
+    public partial class GameCombatSystemGroup : ComponentSystemGroup { }
 }

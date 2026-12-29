@@ -1,5 +1,4 @@
 using Unity.Entities;
-using ShamanSurvivor.Shared;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -13,10 +12,7 @@ namespace ShamanSurvivor.Runtime
         Exited
     }
 
-    public struct LevelDefinition : IComponentData
-    {
-        public float MainPhaseDuration;
-    }
+    public struct LevelDefinition : IComponentData { }
 
     public struct RunState : IComponentData
     {
@@ -47,7 +43,11 @@ namespace ShamanSurvivor.Runtime
     {
         public int Id;
         public float Time;
-        public RunEventType Type;
+        public Entity Prefab;
+        public int Count;
+        public int RemainingCount;
+        public bool Swarm;
         public bool Fired;
+        public double NextAttemptTime;
     }
 }

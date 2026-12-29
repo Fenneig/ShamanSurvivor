@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cb094dd17664e70b7eab82f443c7be1, type: 3}
   m_Name: Wolf
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Code.EnemyConfig
-  MoveSpeed: 2
+  MoveSpeed: 4
   HitRadius: 0.35
   MaxHealth: 10
-  ContactDamage: 10
+  ContactDamage: 3
   ContactDamageInterval: 1
   SeparationSearchRadius: 1.25
   PersonalSpace: 0.05
   SeparationStrength: 8
-  ExperienceReward: 1
+  ExperienceReward: 2
