@@ -21,3 +21,9 @@ MonoBehaviour:
   PersonalSpace: 0.05
   SeparationStrength: 8
   ExperienceReward: 2
+  Attacks:
+  - {fileID: 11400000, guid: 0a52ec5c958354f439c4488f0ffb44c4, type: 2}
+  RelocationEnabled: 1
+  RelocationDistance: 30
+  RelocationSpawnDistance: 18
+  RelocationCooldown: 1

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace ShamanSurvivor.Configs
 {
@@ -29,5 +29,19 @@ namespace ShamanSurvivor.Configs
         [Header("Experience")]
         [Min(0)]
         public int ExperienceReward = 1;
+
+        [Header("Active Attacks")]
+        public EnemyAttackConfig[] Attacks = System.Array.Empty<EnemyAttackConfig>();
+
+        [Header("Relocation")]
+        public bool RelocationEnabled = true;
+        [Min(0.01f)]
+        public float RelocationDistance = 30f;
+        [Min(0.01f)]
+        [Tooltip("Distance from the player to the new position. Must be less than Relocation Distance.")]
+        public float RelocationSpawnDistance = 18f;
+        [Min(0.01f)]
+        [Tooltip("Minimum time between relocation attempts, including failed position searches.")]
+        public float RelocationCooldown = 2f;
     }
 }

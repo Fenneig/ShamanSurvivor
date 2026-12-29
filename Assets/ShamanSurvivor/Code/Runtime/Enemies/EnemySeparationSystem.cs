@@ -26,7 +26,14 @@ namespace ShamanSurvivor.Runtime
             var grid = gridSystem.Grid.AsReadOnly();
             JobHandle dependency = JobHandle.CombineDependencies(state.Dependency, gridSystem.BuildHandle);
             var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.TempJob);
-            var job = new SeparationJob { Grid = grid, Walls = walls, Bounds = SystemAPI.GetSingleton<ArenaBounds>(), DeltaTime = SystemAPI.Time.DeltaTime };
+            var job = new SeparationJob
+            {
+                Grid = grid,
+                Walls = walls,
+                Bounds = SystemAPI.GetSingleton<ArenaBounds>(),
+                AttackLookup = SystemAPI.GetComponentLookup<EnemyAttackState>(true),
+                DeltaTime = SystemAPI.Time.DeltaTime
+            };
             JobHandle separationHandle = job.ScheduleParallel(dependency);
             state.Dependency = walls.Dispose(separationHandle);
             gridSystem.RegisterReader(separationHandle);
@@ -36,12 +43,13 @@ namespace ShamanSurvivor.Runtime
         public partial struct SeparationJob : IJobEntity
         {
             [ReadOnly] public NativeArray<StoneWall> Walls;
+            [ReadOnly] public ComponentLookup<EnemyAttackState> AttackLookup;
             public NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly Grid;
             public ArenaBounds Bounds;
             public float DeltaTime;
             private void Execute(Entity entity, ref LocalTransform transform, in HitRadius hitRadius, in EnemySeparation separation)
             {
-                if (separation.Strength <= 0f)
+                if (separation.Strength <= 0f || EnemyAttackStateUtility.LocksMovement(entity, AttackLookup))
                     return;
                 float2 position = transform.Position.xy;
                 float2 correction = SpatialQuery.CalculateSeparation(Grid, entity, position, hitRadius.Value, separation.SearchRadius, separation.PersonalSpace);

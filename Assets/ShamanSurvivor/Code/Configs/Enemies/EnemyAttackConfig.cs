@@ -1,0 +1,29 @@
+using ShamanSurvivor.Shared;
+using UnityEngine;
+
+namespace ShamanSurvivor.Configs
+{
+    [CreateAssetMenu(fileName = "EnemyAttackConfig", menuName = "Shaman Survivor/Enemy Attack Config")]
+    public sealed class EnemyAttackConfig : GameConfig
+    {
+        public EnemyAttackType AttackType = EnemyAttackType.Dash;
+        [Min(0f)] public float Damage = 20f;
+        [Header("Range (center to center)")]
+        [Min(0f)] public float MinRange = 2f;
+        [Min(0f)] public float MaxRange = 5.5f;
+        [Header("Timing")]
+        [Min(0.01f)] public float WindupDuration = 0.8f;
+        [Min(0.01f)] public float ActiveDuration = 0.35f;
+        [Min(0f)] public float RecoveryDuration = 0.7f;
+        [Min(0f)] public float Cooldown = 3f;
+        [Header("Hit area")]
+        public EnemyAttackHitShape HitShape = EnemyAttackHitShape.Capsule;
+        [Tooltip("X: dash travel distance. Y: full capsule width (diameter).")]
+        public Vector2 HitSize = new Vector2(6f, 1.2f);
+        [Tooltip("How the telegraph fill grows during windup. Dash attacks usually use From Attacker. Stationary area attacks can use From Center.")]
+        public EnemyAttackTelegraphFillMode TelegraphFillMode = EnemyAttackTelegraphFillMode.FromAttacker;
+        [Header("Future attack selection and control")]
+        [Min(0f)] public float Weight = 1f;
+        public bool Interruptible = true;
+    }
+}

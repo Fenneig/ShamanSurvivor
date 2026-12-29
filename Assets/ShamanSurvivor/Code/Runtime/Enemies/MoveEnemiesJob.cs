@@ -11,6 +11,7 @@ namespace ShamanSurvivor.Runtime
     {
         [ReadOnly] public ComponentLookup<ControlResistance> ResistanceLookup;
         [ReadOnly] public ComponentLookup<Stun> StunLookup;
+        [ReadOnly] public ComponentLookup<EnemyAttackState> AttackLookup;
         [NativeDisableParallelForRestriction] public ComponentLookup<ForcedDisplacement> DisplacementLookup;
         [ReadOnly] public NativeArray<StoneWall> Walls;
         public ArenaBounds Bounds;
@@ -28,7 +29,7 @@ namespace ShamanSurvivor.Runtime
             float remaining = math.max(0f, distance - TargetRadius - hitRadius.Value);
             float resistance = StunUtility.GetResistance(entity, ResistanceLookup);
             float speed = math.max(0f, movement.Speed * (1f - SlowUtility.GetStrongest(slowEffects) * (1f - resistance)));
-            if (StunUtility.IsActive(entity, StunLookup)) speed = 0f;
+            if (StunUtility.IsActive(entity, StunLookup) || EnemyAttackStateUtility.LocksMovement(entity, AttackLookup)) speed = 0f;
             float2 ownVelocity = math.normalizesafe(toTarget) * speed;
             float2 forcedVelocity = float2.zero;
             if (DisplacementLookup.HasComponent(entity))

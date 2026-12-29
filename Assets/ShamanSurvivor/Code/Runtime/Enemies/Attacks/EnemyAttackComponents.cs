@@ -1,0 +1,50 @@
+using ShamanSurvivor.Shared;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace ShamanSurvivor.Runtime
+{
+    public enum EnemyAttackPhase : byte { Idle, Windup, Active, Recovery }
+
+    [InternalBufferCapacity(1)]
+    public struct EnemyAttackDefinition : IBufferElementData
+    {
+        public EnemyAttackType AttackType;
+        public float Damage;
+        public float MinRange;
+        public float MaxRange;
+        public float WindupDuration;
+        public float ActiveDuration;
+        public float RecoveryDuration;
+        public float Cooldown;
+        public EnemyAttackHitShape HitShape;
+        public float2 HitSize;
+        public EnemyAttackTelegraphFillMode TelegraphFillMode;
+        public float Weight;
+        public bool Interruptible;
+        public double NextReadyTime;
+    }
+
+    public struct EnemyAttackState : IComponentData
+    {
+        public EnemyAttackPhase Phase;
+        public int Index;
+        public float Remaining;
+        public float WindupDuration;
+        public float2 Start;
+        public float2 Direction;
+        public float PathLength;
+        public float Travelled;
+        public float HitRadius;
+        public EnemyAttackTelegraphFillMode TelegraphFillMode;
+        public bool HitPlayer;
+        public bool BlockContactThisFrame;
+        public double LastSeenRelocationTime;
+    }
+
+    public static class EnemyAttackStateUtility
+    {
+        public static bool LocksMovement(Entity entity, ComponentLookup<EnemyAttackState> lookup)
+            => lookup.HasComponent(entity) && lookup[entity].Phase != EnemyAttackPhase.Idle;
+    }
+}

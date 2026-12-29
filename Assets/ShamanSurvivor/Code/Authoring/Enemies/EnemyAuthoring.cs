@@ -14,21 +14,28 @@ namespace ShamanSurvivor.Authoring
         {
             public override void Bake(EnemyAuthoring authoring)
             {
+                var config = authoring._config;
+                if (config == null)
+                {
+                    Debug.LogError("EnemyConfig is required", authoring);
+                    return;
+                }
+                DependsOn(config);
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
                 AddComponent(entity, new EnemyTag());
-                AddComponent(entity, new EnemyMovement { Speed = authoring._config.MoveSpeed });
-                AddComponent(entity, new Health { Max = authoring._config.MaxHealth, Current = authoring._config.MaxHealth });
-                AddComponent(entity, new HitRadius { Value = authoring._config.HitRadius });
-                AddComponent(entity, new ContactDamage{ Damage = authoring._config.ContactDamage, Interval = authoring._config.ContactDamageInterval });
+                AddComponent(entity, new EnemyMovement { Speed = config.MoveSpeed });
+                AddComponent(entity, new Health { Max = config.MaxHealth, Current = config.MaxHealth });
+                AddComponent(entity, new HitRadius { Value = config.HitRadius });
+                AddComponent(entity, new ContactDamage { Damage = config.ContactDamage, Interval = config.ContactDamageInterval });
                 AddComponent(entity, new DestroyOnDeath());
                 AddBuffer<DamageEvent>(entity);
                 AddComponent(entity, new EnemySeparation
                 {
-                    SearchRadius = authoring._config.SeparationSearchRadius,
-                    PersonalSpace = authoring._config.PersonalSpace,
-                    Strength = authoring._config.SeparationStrength
+                    SearchRadius = config.SeparationSearchRadius,
+                    PersonalSpace = config.PersonalSpace,
+                    Strength = config.SeparationStrength
                 });
-                AddComponent(entity, new ExperienceReward { Value = authoring._config.ExperienceReward });
+                AddComponent(entity, new ExperienceReward { Value = config.ExperienceReward });
                 AddComponent(entity, new Burning
                 {
                     Source = Entity.Null,
@@ -47,9 +54,67 @@ namespace ShamanSurvivor.Authoring
                 SetComponentEnabled<Dead>(entity, false);
                 AddBuffer<Slow>(entity);
                 AddComponent<Stun>(entity);
-                
+
                 AddComponent<LightningRod>(entity);
                 SetComponentEnabled<LightningRod>(entity, false);
+
+                BakeAttacks(config, entity, authoring);
+
+                float distance = math.max(0.01f, config.RelocationDistance);
+                float spawnDistance = math.max(0.01f, config.RelocationSpawnDistance);
+                bool validDistances = spawnDistance < distance;
+                if (config.RelocationEnabled && !validDistances)
+                    Debug.LogWarning("Relocation Spawn Distance must be less than Relocation Distance. Relocation is disabled for this enemy.", authoring);
+
+                AddComponent(entity, new EnemyRelocation
+                {
+                    Enabled = config.RelocationEnabled && validDistances,
+                    Distance = distance,
+                    SpawnDistance = spawnDistance,
+                    Cooldown = math.max(0.01f, config.RelocationCooldown),
+                    NextAttemptTime = 0d,
+                    LastRelocatedTime = -1d
+                });
+            }
+
+            private void BakeAttacks(EnemyConfig config, Entity entity, EnemyAuthoring authoring)
+            {
+                if (config.Attacks == null || config.Attacks.Length == 0)
+                    return;
+
+                var attacks = AddBuffer<EnemyAttackDefinition>(entity);
+                foreach (var attack in config.Attacks)
+                {
+                    if (attack == null) continue;
+                    DependsOn(attack);
+                    if (attack.AttackType != ShamanSurvivor.Shared.EnemyAttackType.Dash ||
+                        attack.HitShape != ShamanSurvivor.Shared.EnemyAttackHitShape.Capsule ||
+                        attack.HitSize.x <= 0f || attack.HitSize.y <= 0f ||
+                        attack.MaxRange < math.max(0f, attack.MinRange))
+                    {
+                        Debug.LogWarning("Invalid or unsupported enemy attack: " + attack.name, authoring);
+                        continue;
+                    }
+                    attacks.Add(new EnemyAttackDefinition
+                    {
+                        AttackType = attack.AttackType,
+                        Damage = math.max(0f, attack.Damage),
+                        MinRange = math.max(0f, attack.MinRange),
+                        MaxRange = math.max(0f, attack.MaxRange),
+                        WindupDuration = math.max(0.01f, attack.WindupDuration),
+                        ActiveDuration = math.max(0.01f, attack.ActiveDuration),
+                        RecoveryDuration = math.max(0f, attack.RecoveryDuration),
+                        Cooldown = math.max(0f, attack.Cooldown),
+                        HitShape = attack.HitShape,
+                        HitSize = new float2(attack.HitSize.x, attack.HitSize.y),
+                        TelegraphFillMode = attack.TelegraphFillMode,
+                        Weight = math.max(0f, attack.Weight),
+                        Interruptible = attack.Interruptible,
+                        NextReadyTime = 0d
+                    });
+                }
+                if (attacks.Length > 0)
+                    AddComponent(entity, new EnemyAttackState { Index = -1, LastSeenRelocationTime = -1d });
             }
         }
     }

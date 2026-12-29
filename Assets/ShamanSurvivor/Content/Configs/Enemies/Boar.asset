@@ -21,3 +21,8 @@ MonoBehaviour:
   PersonalSpace: 0.1
   SeparationStrength: 10
   ExperienceReward: 20
+  Attacks: []
+  RelocationEnabled: 0
+  RelocationDistance: 30
+  RelocationSpawnDistance: 18
+  RelocationCooldown: 1

@@ -16,16 +16,7 @@ namespace ShamanSurvivor.Runtime
             float2 max = math.min(bounds.Max - radius, origin + settings.MaxRadius);
             if (math.any(min >= max)) return false;
 
-            float padding = radius + settings.CameraMargin;
-            float2 viewMin = camera.Min;
-            float2 viewMax = camera.Max;
-            if (camera.FollowsPlayer)
-            {
-                viewMin = math.min(viewMin, origin + camera.FollowMinOffset);
-                viewMax = math.max(viewMax, origin + camera.FollowMaxOffset);
-            }
-            viewMin -= padding;
-            viewMax += padding;
+            GetExcludedView(camera, origin, radius + settings.CameraMargin, out float2 viewMin, out float2 viewMax);
             float minSq = settings.MinRadius * settings.MinRadius;
             float maxSq = settings.MaxRadius * settings.MaxRadius;
 
@@ -34,13 +25,68 @@ namespace ShamanSurvivor.Runtime
                 float2 candidate = random.NextFloat2(min, max);
                 float distanceSq = math.distancesq(candidate, origin);
                 if (distanceSq < minSq || distanceSq > maxSq) continue;
-                if (math.all(candidate >= viewMin) && math.all(candidate <= viewMax)) continue;
-                if (!ArenaBoundsUtility.Contains(bounds, candidate, radius)) continue;
-                if (OverlapsWall(candidate, radius, walls)) continue;
+                if (!IsAllowed(bounds, candidate, radius, viewMin, viewMax, walls)) continue;
                 position = candidate;
                 return true;
             }
             return false;
+        }
+
+        // Relocation uses its own exact distance instead of the normal spawn annulus.
+        public static bool TryGetPositionAtDistance(in ArenaBounds bounds, in CameraBounds camera,
+            in EnemySpawnSettings settings, float2 origin, float radius, float distance,
+            NativeArray<StoneWall> walls, ref Random random, out float2 position)
+        {
+            position = default;
+            if (!camera.Valid || distance <= 0f) return false;
+            radius = math.max(0f, radius);
+            GetExcludedView(camera, origin, radius + settings.CameraMargin, out float2 viewMin, out float2 viewMax);
+
+            for (int i = 0; i < settings.PositionAttempts; i++)
+            {
+                float angle = random.NextFloat(0f, 2f * math.PI);
+                float2 direction = new float2(math.cos(angle), math.sin(angle));
+                float2 candidate = origin + direction * distance;
+                if (!IsAllowed(bounds, candidate, radius, viewMin, viewMax, walls)) continue;
+                position = candidate;
+                return true;
+            }
+            return false;
+        }
+
+        public static bool IsOutsideCamera(in CameraBounds camera, float2 origin, float2 position,
+            float radius, float margin)
+        {
+            if (!camera.Valid) return false;
+            GetExcludedView(camera, origin, math.max(0f, radius) + margin, out float2 min, out float2 max);
+            return IsOutsideView(position, min, max);
+        }
+
+        private static void GetExcludedView(in CameraBounds camera, float2 origin, float padding,
+            out float2 min, out float2 max)
+        {
+            min = camera.Min;
+            max = camera.Max;
+            if (camera.FollowsPlayer)
+            {
+                min = math.min(min, origin + camera.FollowMinOffset);
+                max = math.max(max, origin + camera.FollowMaxOffset);
+            }
+            min -= padding;
+            max += padding;
+        }
+
+        private static bool IsOutsideView(float2 position, float2 min, float2 max)
+        {
+            return math.any(position < min) || math.any(position > max);
+        }
+
+        private static bool IsAllowed(in ArenaBounds bounds, float2 position, float radius,
+            float2 viewMin, float2 viewMax, NativeArray<StoneWall> walls)
+        {
+            return IsOutsideView(position, viewMin, viewMax) &&
+                   ArenaBoundsUtility.Contains(bounds, position, radius) &&
+                   !OverlapsWall(position, radius, walls);
         }
 
         private static bool OverlapsWall(float2 position, float radius, NativeArray<StoneWall> walls)
