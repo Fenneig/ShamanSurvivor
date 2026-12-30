@@ -39,6 +39,7 @@ namespace ShamanSurvivor.Runtime
         public EnemyAttackTelegraphFillMode TelegraphFillMode;
         public bool HitPlayer;
         public bool BlockContactThisFrame;
+        public bool BlockStartThisFrame;
         public double LastSeenRelocationTime;
     }
 
@@ -46,5 +47,8 @@ namespace ShamanSurvivor.Runtime
     {
         public static bool LocksMovement(Entity entity, ComponentLookup<EnemyAttackState> lookup)
             => lookup.HasComponent(entity) && lookup[entity].Phase != EnemyAttackPhase.Idle;
+
+        public static bool OccupiesSlot(EnemyAttackPhase phase)
+            => phase == EnemyAttackPhase.Windup || phase == EnemyAttackPhase.Active;
     }
 }

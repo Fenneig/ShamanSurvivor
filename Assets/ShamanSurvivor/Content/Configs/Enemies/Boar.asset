@@ -21,7 +21,10 @@ MonoBehaviour:
   PersonalSpace: 0.1
   SeparationStrength: 10
   ExperienceReward: 20
-  Attacks: []
+  CombatArchetype: 0
+  PreferredAttackDistance: 6
+  Attacks:
+  - {fileID: 11400000, guid: e0d445b440991db4b883eef7aacbe743, type: 2}
   RelocationEnabled: 0
   RelocationDistance: 30
   RelocationSpawnDistance: 18

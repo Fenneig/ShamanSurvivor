@@ -33,6 +33,7 @@ namespace ShamanSurvivor.Runtime
                 StunLookup = SystemAPI.GetComponentLookup<Stun>(true),
                 ResistanceLookup = SystemAPI.GetComponentLookup<ControlResistance>(true),
                 AttackLookup = SystemAPI.GetComponentLookup<EnemyAttackState>(true),
+                BehaviorLookup = SystemAPI.GetComponentLookup<EnemyCombatBehavior>(true),
                 DisplacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(),
                 Walls = walls,
                 DeltaTime = SystemAPI.Time.DeltaTime,

@@ -18,7 +18,7 @@ namespace ShamanSurvivor.Configs
         [Min(0f)] public float Cooldown = 3f;
         [Header("Hit area")]
         public EnemyAttackHitShape HitShape = EnemyAttackHitShape.Capsule;
-        [Tooltip("X: dash travel distance. Y: full capsule width (diameter).")]
+        [Tooltip("X: dash travel distance or line strike length. Y: full capsule width (diameter).")]
         public Vector2 HitSize = new Vector2(6f, 1.2f);
         [Tooltip("How the telegraph fill grows during windup. Dash attacks usually use From Attacker. Stationary area attacks can use From Center.")]
         public EnemyAttackTelegraphFillMode TelegraphFillMode = EnemyAttackTelegraphFillMode.FromAttacker;

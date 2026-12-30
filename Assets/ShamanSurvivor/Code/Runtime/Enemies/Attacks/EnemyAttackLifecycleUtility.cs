@@ -1,7 +1,5 @@
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using ShamanSurvivor.Shared;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -9,36 +7,20 @@ namespace ShamanSurvivor.Runtime
     {
         private const float MinTravel = 0.001f;
 
-        // Stage 5: first eligible entry, not weighted selection or attack budget.
-        public static void TryStart(ref EnemyAttackState state, DynamicBuffer<EnemyAttackDefinition> attacks,
-            float2 position, float2 player, float bodyRadius, double now, in ArenaBounds arena,
-            NativeArray<StoneWall> walls)
+        public static void Start(ref EnemyAttackState state, in EnemyAttackDefinition definition,
+            int index, float2 position, float2 direction, float length)
         {
-            float2 toPlayer = player - position;
-            float distance = math.length(toPlayer);
-            if (distance <= MinTravel) return;
-            for (int i = 0; i < attacks.Length; i++)
-            {
-                var definition = attacks[i];
-                if (definition.AttackType != EnemyAttackType.Dash || definition.HitShape != EnemyAttackHitShape.Capsule ||
-                    definition.Weight <= 0f || definition.NextReadyTime > now || distance < definition.MinRange || distance > definition.MaxRange)
-                    continue;
-                float2 direction = toPlayer / distance;
-                float length = EnemyDashUtility.ClipDistance(position, direction, definition.HitSize.x, bodyRadius, arena, walls);
-                if (length <= MinTravel) continue;
-                state.Phase = EnemyAttackPhase.Windup;
-                state.Index = i;
-                state.Remaining = definition.WindupDuration;
-                state.WindupDuration = definition.WindupDuration;
-                state.Start = position;
-                state.Direction = direction;
-                state.PathLength = length;
-                state.Travelled = 0f;
-                state.HitRadius = definition.HitSize.y * 0.5f;
-                state.TelegraphFillMode = definition.TelegraphFillMode;
-                state.HitPlayer = false;
-                return;
-            }
+            state.Phase = EnemyAttackPhase.Windup;
+            state.Index = index;
+            state.Remaining = definition.WindupDuration;
+            state.WindupDuration = definition.WindupDuration;
+            state.Start = position;
+            state.Direction = direction;
+            state.PathLength = length;
+            state.Travelled = 0f;
+            state.HitRadius = definition.HitSize.y * 0.5f;
+            state.TelegraphFillMode = definition.TelegraphFillMode;
+            state.HitPlayer = false;
         }
 
         public static bool PathInvalid(in EnemyAttackState state, float2 position)
@@ -60,7 +42,6 @@ namespace ShamanSurvivor.Runtime
             state.Remaining = 0f;
             state.WindupDuration = 0f;
             state.HitPlayer = false;
-            // BlockContactThisFrame is deliberately retained through the end of a dash.
         }
 
         public static void Recover(ref EnemyAttackState state, DynamicBuffer<EnemyAttackDefinition> attacks,

@@ -1,4 +1,5 @@
 using UnityEngine;
+using ShamanSurvivor.Shared;
 
 namespace ShamanSurvivor.Configs
 {
@@ -29,6 +30,12 @@ namespace ShamanSurvivor.Configs
         [Header("Experience")]
         [Min(0)]
         public int ExperienceReward = 1;
+
+        [Header("Combat Behavior")]
+        public EnemyCombatArchetype CombatArchetype = EnemyCombatArchetype.Melee;
+        [Min(0f)]
+        [Tooltip("Center-to-center stopping distance for ranged enemies. Clamped to an enabled attack range during baking.")]
+        public float PreferredAttackDistance = 6f;
 
         [Header("Active Attacks")]
         public EnemyAttackConfig[] Attacks = System.Array.Empty<EnemyAttackConfig>();

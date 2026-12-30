@@ -1,4 +1,5 @@
 using Unity.Collections;
+using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -12,6 +13,7 @@ namespace ShamanSurvivor.Runtime
         [ReadOnly] public ComponentLookup<ControlResistance> ResistanceLookup;
         [ReadOnly] public ComponentLookup<Stun> StunLookup;
         [ReadOnly] public ComponentLookup<EnemyAttackState> AttackLookup;
+        [ReadOnly] public ComponentLookup<EnemyCombatBehavior> BehaviorLookup;
         [NativeDisableParallelForRestriction] public ComponentLookup<ForcedDisplacement> DisplacementLookup;
         [ReadOnly] public NativeArray<StoneWall> Walls;
         public ArenaBounds Bounds;
@@ -26,7 +28,14 @@ namespace ShamanSurvivor.Runtime
             float2 position = transform.Position.xy;
             float2 toTarget = TargetPosition - position;
             float distance = math.length(toTarget);
-            float remaining = math.max(0f, distance - TargetRadius - hitRadius.Value);
+            float stopDistance = TargetRadius + hitRadius.Value;
+            if (BehaviorLookup.HasComponent(entity))
+            {
+                var behavior = BehaviorLookup[entity];
+                if (behavior.Archetype == EnemyCombatArchetype.Ranged)
+                    stopDistance = math.max(stopDistance, behavior.PreferredDistance);
+            }
+            float remaining = math.max(0f, distance - stopDistance);
             float resistance = StunUtility.GetResistance(entity, ResistanceLookup);
             float speed = math.max(0f, movement.Speed * (1f - SlowUtility.GetStrongest(slowEffects) * (1f - resistance)));
             if (StunUtility.IsActive(entity, StunLookup) || EnemyAttackStateUtility.LocksMovement(entity, AttackLookup)) speed = 0f;

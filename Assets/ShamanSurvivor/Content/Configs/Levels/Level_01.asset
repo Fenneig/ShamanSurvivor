@@ -26,11 +26,11 @@ MonoBehaviour:
     - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
       SpawnWeight: 90
     - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
-      SpawnWeight: 10
-    SpawnInterval: 1
+      SpawnWeight: 50
+    SpawnInterval: 0.5
     SpawnCount: 3
     EnemyLimit: 100
-    AttackBudget: 5
+    AttackBudget: 2
     ExperienceMultiplier: 1
   - Duration: 30
     EnemyPool:
@@ -39,7 +39,7 @@ MonoBehaviour:
     - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
       SpawnWeight: 40
     SpawnInterval: 0.5
-    SpawnCount: 2
+    SpawnCount: 4
     EnemyLimit: 150
     AttackBudget: 5
     ExperienceMultiplier: 1
@@ -52,7 +52,7 @@ MonoBehaviour:
     SpawnInterval: 3
     SpawnCount: 2
     EnemyLimit: 50
-    AttackBudget: 3
+    AttackBudget: 1
     ExperienceMultiplier: 0.1
   Events:
   - Time: 15

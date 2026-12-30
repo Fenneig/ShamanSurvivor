@@ -1,5 +1,6 @@
 using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -87,8 +88,8 @@ namespace ShamanSurvivor.Authoring
                 {
                     if (attack == null) continue;
                     DependsOn(attack);
-                    if (attack.AttackType != ShamanSurvivor.Shared.EnemyAttackType.Dash ||
-                        attack.HitShape != ShamanSurvivor.Shared.EnemyAttackHitShape.Capsule ||
+                    if ((attack.AttackType != EnemyAttackType.Dash && attack.AttackType != EnemyAttackType.LineStrike) ||
+                        attack.HitShape != EnemyAttackHitShape.Capsule ||
                         attack.HitSize.x <= 0f || attack.HitSize.y <= 0f ||
                         attack.MaxRange < math.max(0f, attack.MinRange))
                     {
@@ -113,8 +114,34 @@ namespace ShamanSurvivor.Authoring
                         NextReadyTime = 0d
                     });
                 }
-                if (attacks.Length > 0)
-                    AddComponent(entity, new EnemyAttackState { Index = -1, LastSeenRelocationTime = -1d });
+                if (attacks.Length == 0)
+                    return;
+
+                AddComponent(entity, new EnemyAttackState { Index = -1, LastSeenRelocationTime = -1d });
+                if (config.CombatArchetype != EnemyCombatArchetype.Ranged)
+                    return;
+
+                float preferred = math.max(0f, config.PreferredAttackDistance);
+                float bestError = float.PositiveInfinity;
+                float stoppingDistance = 0f;
+                
+                for (int i = 0; i < attacks.Length; i++)
+                {
+                    var attack = attacks[i];
+                    if (attack.Weight <= 0f) continue;
+                    float distance = math.clamp(preferred, attack.MinRange, attack.MaxRange);
+                    float error = math.abs(distance - preferred);
+                    if (error >= bestError) continue;
+                    bestError = error;
+                    stoppingDistance = distance;
+                }
+                
+                if (bestError < float.PositiveInfinity)
+                    AddComponent(entity, new EnemyCombatBehavior
+                    {
+                        Archetype = EnemyCombatArchetype.Ranged,
+                        PreferredDistance = stoppingDistance
+                    });
             }
         }
     }

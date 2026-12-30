@@ -1,9 +1,9 @@
-using ShamanSurvivor.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using Random = Unity.Mathematics.Random;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -15,6 +15,7 @@ namespace ShamanSurvivor.Runtime
     public partial struct EnemyAttackSystem : ISystem
     {
         private EntityQuery _wallQuery;
+        private Random _random;
 
         public void OnCreate(ref SystemState state)
         {
@@ -22,6 +23,8 @@ namespace ShamanSurvivor.Runtime
             state.RequireForUpdate<PlayerTag>();
             state.RequireForUpdate<RunTime>();
             state.RequireForUpdate<ArenaBounds>();
+            state.RequireForUpdate<LevelPhaseState>();
+            state.RequireForUpdate<LevelPhase>();
             _wallQuery = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
         }
 
@@ -32,6 +35,14 @@ namespace ShamanSurvivor.Runtime
             if (dt <= 0f) return;
             double now = SystemAPI.GetSingleton<RunTime>().Elapsed;
             var arena = SystemAPI.GetSingleton<ArenaBounds>();
+            var phaseState = SystemAPI.GetSingleton<LevelPhaseState>();
+            var phases = SystemAPI.GetSingletonBuffer<LevelPhase>(true);
+            int budget = phaseState.Index >= 0 && phaseState.Index < phases.Length
+                ? math.max(0, phases[phaseState.Index].AttackBudget) : 0;
+            if (_random.state == 0)
+                _random = new Random(math.max(1u, phaseState.RandomState ^ 0x9E3779B9u));
+
+            state.Dependency.Complete();
             Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();
             float2 playerPosition = SystemAPI.GetComponent<LocalTransform>(player).Position.xy;
             float playerRadius = SystemAPI.GetComponent<HitRadius>(player).Value;
@@ -39,106 +50,57 @@ namespace ShamanSurvivor.Runtime
             var relocationLookup = SystemAPI.GetComponentLookup<EnemyRelocation>(true);
             var stunLookup = SystemAPI.GetComponentLookup<Stun>(true);
             var contactLookup = SystemAPI.GetComponentLookup<ContactDamage>();
-            state.Dependency.Complete();
             using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
 
-            foreach (var (transform, body, attack, definitions, entity) in
-                     SystemAPI.Query<RefRW<LocalTransform>, RefRO<HitRadius>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
+            
+            int occupied = 0;
+            foreach (var (transform, body, health, attack, definitions, entity) in
+                     SystemAPI.Query<RefRW<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
                          .WithAll<EnemyTag>().WithNone<Dead>().WithEntityAccess())
             {
                 ref var current = ref attack.ValueRW;
                 current.BlockContactThisFrame = false;
-                float2 position = transform.ValueRO.Position.xy;
-                float bodyRadius = math.max(0f, body.ValueRO.Value);
+                current.BlockStartThisFrame = current.Phase != EnemyAttackPhase.Idle;
+                if (health.ValueRO.Current <= 0f) continue;
                 if (relocationLookup.HasComponent(entity))
                 {
                     double relocated = relocationLookup[entity].LastRelocatedTime;
                     if (relocated != current.LastSeenRelocationTime)
                     {
                         current.LastSeenRelocationTime = relocated;
+                        current.BlockStartThisFrame = true;
                         if (current.Phase != EnemyAttackPhase.Idle)
                             EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
                         continue;
                     }
                 }
-                if (current.Phase == EnemyAttackPhase.Idle)
-                {
-                    if (!StunUtility.IsActive(entity, stunLookup))
-                        EnemyAttackLifecycleUtility.TryStart(ref current, definitions, position, playerPosition, bodyRadius, now, arena, walls);
+                if (current.Phase != EnemyAttackPhase.Idle)
+                    EnemyAttackExecutionUtility.Advance(entity, ref current, ref transform.ValueRW, definitions,
+                        math.max(0f, body.ValueRO.Value), playerPosition, playerRadius, dt, now, arena, walls, damage, ref contactLookup);
+                if (EnemyAttackStateUtility.OccupiesSlot(current.Phase)) occupied++;
+            }
+
+            if (occupied >= budget) 
+                return;
+            
+            foreach (var (transform, body, health, attack, definitions, entity) in
+                     SystemAPI.Query<RefRO<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
+                         .WithAll<EnemyTag>().WithNone<Dead>().WithEntityAccess())
+            {
+                if (occupied >= budget)
+                    break;
+                
+                ref var current = ref attack.ValueRW;
+                
+                if (health.ValueRO.Current <= 0f || current.Phase != EnemyAttackPhase.Idle || current.BlockStartThisFrame || StunUtility.IsActive(entity, stunLookup)) 
                     continue;
-                }
-                if (current.Index < 0 || current.Index >= definitions.Length)
-                {
-                    EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
-                    continue;
-                }
-                var definition = definitions[current.Index];
-                if ((current.Phase == EnemyAttackPhase.Windup || current.Phase == EnemyAttackPhase.Active) &&
-                    EnemyAttackLifecycleUtility.PathInvalid(current, position))
-                {
-                    // The advertised line is no longer valid after actual external displacement.
-                    current.BlockContactThisFrame = current.Phase == EnemyAttackPhase.Active;
-                    EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
-                    continue;
-                }
-                switch (current.Phase)
-                {
-                    case EnemyAttackPhase.Windup:
-                        current.PathLength = EnemyDashUtility.ClipDistance(position, current.Direction, current.PathLength, bodyRadius, arena, walls);
-                        if (current.PathLength <= 0.001f)
-                        {
-                            EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
-                            break;
-                        }
-                        current.Remaining -= dt;
-                        if (current.Remaining <= 0f)
-                        {
-                            current.Phase = EnemyAttackPhase.Active;
-                            current.Remaining = definition.ActiveDuration;
-                            current.BlockContactThisFrame = true;
-                        }
-                        break;
-                    case EnemyAttackPhase.Active:
-                        current.BlockContactThisFrame = true;
-                        float timeStep = math.min(dt, math.max(0f, current.Remaining));
-                        float remainingDistance = math.max(0f, current.PathLength - current.Travelled);
-                        float requested = math.min(remainingDistance, current.PathLength * timeStep / definition.ActiveDuration);
-                        // A wall created during the dash can shorten, never extend, the marked path.
-                        float available = EnemyDashUtility.ClipDistance(position, current.Direction, remainingDistance, bodyRadius, arena, walls);
-                        current.PathLength = current.Travelled + available;
-                        float step = math.min(requested, available);
-                        float2 end = position + current.Direction * step;
-                        if (step > 0f)
-                        {
-                            float3 next = transform.ValueRO.Position;
-                            next.xy = end;
-                            transform.ValueRW.Position = next;
-                            current.Travelled += step;
-                            if (!current.HitPlayer && EnemyDashUtility.HitsPlayer(position, end, current.HitRadius, playerPosition, playerRadius))
-                            {
-                                current.HitPlayer = true;
-                                if (definition.Damage > 0f)
-                                {
-                                    damage.Add(new DamageEvent { Source = entity, Amount = definition.Damage, Element = DamageElement.Physical });
-                                    if (contactLookup.HasComponent(entity))
-                                    {
-                                        var contact = contactLookup[entity];
-                                        contact.CooldownRemaining = math.max(contact.CooldownRemaining, contact.Interval + dt);
-                                        contactLookup[entity] = contact;
-                                    }
-                                }
-                            }
-                        }
-                        current.Remaining -= timeStep;
-                        if (current.Remaining <= 0f || step < requested - 0.00001f || current.Travelled >= current.PathLength - 0.00001f)
-                            EnemyAttackLifecycleUtility.Recover(ref current, definitions, definition, now);
-                        break;
-                    case EnemyAttackPhase.Recovery:
-                        current.Remaining -= dt;
-                        if (current.Remaining <= 0f)
-                            EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
-                        break;
-                }
+                
+                float2 position = transform.ValueRO.Position.xy;
+                if (!EnemyAttackSelectionUtility.TrySelect(definitions, position, playerPosition,
+                    math.max(0f, body.ValueRO.Value), now, arena, walls, ref _random,
+                    out int index, out float2 direction, out float pathLength)) continue;
+                EnemyAttackLifecycleUtility.Start(ref current, definitions[index], index, position, direction, pathLength);
+                occupied++;
             }
         }
     }
