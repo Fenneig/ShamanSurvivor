@@ -23,6 +23,7 @@ namespace ShamanSurvivor.Runtime
             state.RequireForUpdate<CameraBounds>();
             state.RequireForUpdate<EnemySpawnSettings>();
             state.RequireForUpdate<RunTime>();
+            state.RequireForUpdate<RunRandomSeed>();
             _wallQuery = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
         }
 
@@ -45,6 +46,7 @@ namespace ShamanSurvivor.Runtime
                 Settings = settings,
                 Origin = origin,
                 Elapsed = SystemAPI.GetSingleton<RunTime>().Elapsed,
+                Seed = RunRandomUtility.Derive(SystemAPI.GetSingleton<RunRandomSeed>().Value, RunRandomUtility.RelocationStream),
                 Walls = walls
             };
             state.Dependency = job.ScheduleParallel(state.Dependency);
@@ -61,6 +63,7 @@ namespace ShamanSurvivor.Runtime
             public EnemySpawnSettings Settings;
             public float2 Origin;
             public double Elapsed;
+            public uint Seed;
             [ReadOnly] public NativeArray<StoneWall> Walls;
 
             private void Execute(Entity entity, ref LocalTransform transform,
@@ -78,9 +81,8 @@ namespace ShamanSurvivor.Runtime
                 if (!ArenaSpawnUtility.IsOutsideCamera(Camera, Origin, position, radius, Settings.CameraMargin))
                     return;
 
-                // Throttle failed searches as well as successful moves.
                 relocation.NextAttemptTime = Elapsed + relocation.Cooldown;
-                uint seed = math.hash(new uint3((uint)entity.Index, (uint)entity.Version, math.asuint((float)Elapsed)));
+                uint seed = math.hash(new uint4(Seed, (uint)entity.Index, (uint)entity.Version, math.asuint((float)Elapsed)));
                 var random = new Random(math.max(1u, seed));
 
                 if (!ArenaSpawnUtility.TryGetPositionAtDistance(Arena, Camera, Settings, Origin,

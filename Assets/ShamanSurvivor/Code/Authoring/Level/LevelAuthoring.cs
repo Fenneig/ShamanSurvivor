@@ -108,6 +108,11 @@ namespace ShamanSurvivor.Authoring
                 AddComponent(entity, new LevelDefinition());
                 AddComponent(entity, new ArenaBounds { Min = center - half, Max = center + half });
                 AddComponent(entity, new RunState { Phase = RunPhase.Preparing });
+                AddComponent(entity, new RunRandomSeed
+                {
+                    RandomizeEachRun = config.RandomizeEachRun,
+                    ConfiguredSeed = seed
+                });
                 AddComponent(entity, new RunTime());
                 AddComponent(entity, new RunRequest());
                 AddComponent(entity, new CameraBounds());

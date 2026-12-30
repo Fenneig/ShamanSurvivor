@@ -22,6 +22,7 @@ namespace ShamanSurvivor.Runtime
             state.RequireForUpdate<EnemyAttackState>();
             state.RequireForUpdate<PlayerTag>();
             state.RequireForUpdate<RunTime>();
+            state.RequireForUpdate<RunRandomSeed>();
             state.RequireForUpdate<ArenaBounds>();
             state.RequireForUpdate<LevelPhaseState>();
             state.RequireForUpdate<LevelPhase>();
@@ -40,7 +41,7 @@ namespace ShamanSurvivor.Runtime
             int budget = phaseState.Index >= 0 && phaseState.Index < phases.Length
                 ? math.max(0, phases[phaseState.Index].AttackBudget) : 0;
             if (_random.state == 0)
-                _random = new Random(math.max(1u, phaseState.RandomState ^ 0x9E3779B9u));
+                _random = new Random(RunRandomUtility.Derive(SystemAPI.GetSingleton<RunRandomSeed>().Value, RunRandomUtility.EnemyAttackStream));
 
             state.Dependency.Complete();
             Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();

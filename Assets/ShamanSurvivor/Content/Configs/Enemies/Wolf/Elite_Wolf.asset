@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Code.EnemyConfig
   MoveSpeed: 4.5
   HitRadius: 0.5
-  MaxHealth: 150
+  MaxHealth: 250
   ContactDamage: 20
   ContactDamageInterval: 1
   SeparationSearchRadius: 1.25

@@ -24,6 +24,7 @@ namespace ShamanSurvivor.Configs
         [Min(0f)] public float MaxSpawnRadius = 18f;
         [Min(0f)] public float CameraMargin = 0.5f;
         [Min(1)] public int SpawnPositionAttempts = 32;
+        public bool RandomizeEachRun = true;
         [Min(1)] public uint RandomSeed = 1;
         [Min(0.01f)] public float EventRetryInterval = 0.25f;
 

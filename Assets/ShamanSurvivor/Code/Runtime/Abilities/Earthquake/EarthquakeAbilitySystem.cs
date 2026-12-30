@@ -16,9 +16,9 @@ namespace ShamanSurvivor.Runtime
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            _random = new Random(0xA341316Cu);
             _obstacles = state.GetEntityQuery(ComponentType.ReadOnly<StoneWall>());
             state.RequireForUpdate<PlayerTag>();
+            state.RequireForUpdate<RunRandomSeed>();
             state.RequireForUpdate<AbilityCatalogTag>();
             state.RequireForUpdate<EarthquakeDefinition>();
             state.RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
@@ -27,6 +27,9 @@ namespace ShamanSurvivor.Runtime
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            if (_random.state == 0)
+                _random = new Random(RunRandomUtility.Derive(SystemAPI.GetSingleton<RunRandomSeed>().Value, RunRandomUtility.EarthquakeStream));
+
             Entity player = SystemAPI.GetSingletonEntity<PlayerTag>();
             
             DynamicBuffer<AbilityState> abilityStates = SystemAPI.GetBuffer<AbilityState>(player);

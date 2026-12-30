@@ -20,7 +20,7 @@ MonoBehaviour:
   SeparationSearchRadius: 1.25
   PersonalSpace: 0.1
   SeparationStrength: 10
-  ExperienceReward: 20
+  ExperienceReward: 4
   IsFinalBoss: 0
   IsElite: 0
   EvolutionSpiritCollectRadius: 0.65
