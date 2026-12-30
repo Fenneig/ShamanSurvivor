@@ -49,10 +49,11 @@ namespace ShamanSurvivor.Runtime
             var damage = SystemAPI.GetBuffer<DamageEvent>(player);
             var relocationLookup = SystemAPI.GetComponentLookup<EnemyRelocation>(true);
             var stunLookup = SystemAPI.GetComponentLookup<Stun>(true);
+            var controlLookup = SystemAPI.GetComponentLookup<ControlDiminishingReturns>(true);
+            var displacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(true);
             var contactLookup = SystemAPI.GetComponentLookup<ContactDamage>();
             using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
 
-            
             int occupied = 0;
             foreach (var (transform, body, health, attack, definitions, entity) in
                      SystemAPI.Query<RefRW<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
@@ -74,27 +75,34 @@ namespace ShamanSurvivor.Runtime
                         continue;
                     }
                 }
+                bool controlled = controlLookup.HasComponent(entity) && controlLookup[entity].AppliedThisFrame;
+                if (controlled)
+                {
+                    current.BlockStartThisFrame = true;
+                    if (EnemyAttackStateUtility.OccupiesSlot(current.Phase) &&
+                        current.Index >= 0 && current.Index < definitions.Length && definitions[current.Index].Interruptible)
+                    {
+                        current.BlockContactThisFrame = current.Phase == EnemyAttackPhase.Active;
+                        EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
+                        continue;
+                    }
+                }
                 if (current.Phase != EnemyAttackPhase.Idle)
                     EnemyAttackExecutionUtility.Advance(entity, ref current, ref transform.ValueRW, definitions,
                         math.max(0f, body.ValueRO.Value), playerPosition, playerRadius, dt, now, arena, walls, damage, ref contactLookup);
                 if (EnemyAttackStateUtility.OccupiesSlot(current.Phase)) occupied++;
             }
 
-            if (occupied >= budget) 
-                return;
-            
+            if (occupied >= budget) return;
             foreach (var (transform, body, health, attack, definitions, entity) in
                      SystemAPI.Query<RefRO<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
                          .WithAll<EnemyTag>().WithNone<Dead>().WithEntityAccess())
             {
-                if (occupied >= budget)
-                    break;
-                
+                if (occupied >= budget) break;
                 ref var current = ref attack.ValueRW;
-                
-                if (health.ValueRO.Current <= 0f || current.Phase != EnemyAttackPhase.Idle || current.BlockStartThisFrame || StunUtility.IsActive(entity, stunLookup)) 
-                    continue;
-                
+                if (health.ValueRO.Current <= 0f || current.Phase != EnemyAttackPhase.Idle ||
+                    current.BlockStartThisFrame || StunUtility.IsActive(entity, stunLookup) ||
+                    HardControlUtility.HasDisplacement(entity, displacementLookup)) continue;
                 float2 position = transform.ValueRO.Position.xy;
                 if (!EnemyAttackSelectionUtility.TrySelect(definitions, position, playerPosition,
                     math.max(0f, body.ValueRO.Value), now, arena, walls, ref _random,

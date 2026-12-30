@@ -10,7 +10,6 @@ namespace ShamanSurvivor.Runtime
             ref Random random, NativeArray<StoneWall> existing)
         {
             float radius = math.max(0.01f, zone.Field.ObstacleRadius);
-            
             float bound = radius * math.sqrt(2f);
             float spacing = math.max(0f, zone.Field.MinSpacing);
             float centerRadius = zone.Radius * math.saturate(zone.Field.SpawnRadiusFraction) - bound;
@@ -25,7 +24,6 @@ namespace ShamanSurvivor.Runtime
                 bool found = false;
                 float2 best = default;
                 float bestScore = -1f;
-                
                 for (int i = 0; i < 8 && attempts > 0; i++, attempts--)
                 {
                     float angle = random.NextFloat(0f, 2f * math.PI);
@@ -76,12 +74,12 @@ namespace ShamanSurvivor.Runtime
             }
             return score;
         }
-        
+
         public static void Impact(in EarthquakeZone zone,
             NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly grid,
             NativeList<EnemySpatialEntry> targets, ref ComponentLookup<Health> health,
             ref BufferLookup<DamageEvent> damage, ref ComponentLookup<Dead> dead,
-            ref ComponentLookup<ForcedDisplacement> displacement)
+            ref BufferLookup<HardControlRequest> control)
         {
             for (int i = 0; i < zone.FieldPositions.Length; i++)
             {
@@ -90,25 +88,15 @@ namespace ShamanSurvivor.Runtime
                 foreach (var entry in targets)
                 {
                     if (!DamageUtility.TryAddDamage(entry.Entity, ref health, ref damage, ref dead,
-                            new DamageEvent
-                            {
-                                Source = zone.Source, Element = zone.DamageElement,
-                                Amount = zone.DamagePerTick * math.max(0f, zone.Field.DamageMultiplier)
-                            }))
-                        continue;
-                    
-                    if (!displacement.HasComponent(entry.Entity) || dead.IsComponentEnabled(entry.Entity))
-                        continue;
-                    
-                    var effect = displacement[entry.Entity];
-                    effect.Direction = math.normalizesafe(entry.Position - center,
+                        new DamageEvent { Source = zone.Source, Element = zone.DamageElement,
+                            Amount = zone.DamagePerTick * math.max(0f, zone.Field.DamageMultiplier) })) continue;
+                    if (!control.HasBuffer(entry.Entity) || dead.IsComponentEnabled(entry.Entity)) continue;
+                    float2 direction = math.normalizesafe(entry.Position - center,
                         math.normalizesafe(center - zone.Position, new float2(1, 0)));
-                    effect.RemainingDistance = math.max(0f, zone.Field.KnockbackDistance);
-                    effect.Speed = math.max(0f, zone.Field.KnockbackSpeed);
-                    displacement[entry.Entity] = effect;
+                    HardControlUtility.QueueDisplacement(control[entry.Entity], direction,
+                        zone.Field.KnockbackDistance, zone.Field.KnockbackSpeed);
                 }
             }
         }
-
     }
 }

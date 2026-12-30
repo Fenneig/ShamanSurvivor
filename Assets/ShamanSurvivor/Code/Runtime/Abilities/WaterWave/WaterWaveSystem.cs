@@ -31,7 +31,7 @@ namespace ShamanSurvivor.Runtime
             var visualLookup = SystemAPI.GetComponentLookup<ProjectileVisual>(true);
             var phaseLookup = SystemAPI.GetComponentLookup<WaterWaveEvolutionState>();
             var historyLookup = SystemAPI.GetBufferLookup<ProjectileHitHistory>();
-            var displacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>();
+            var controlLookup = SystemAPI.GetBufferLookup<HardControlRequest>();
             gridSystem.BuildHandle.Complete();
 
             var grid = gridSystem.Grid.AsReadOnly();
@@ -80,7 +80,7 @@ namespace ShamanSurvivor.Runtime
                 var history = historyLookup[entity];
                 WaterWaveHitUtility.Apply(targets, history, entity, p, waveData, modifiers,
                     phase, settings, start, split, ref healthLookup, ref damageLookup,
-                    ref deadLookup, ref displacementLookup, ref slowLookup);
+                    ref deadLookup, ref controlLookup, ref slowLookup);
 
                 float3 position = transform.ValueRO.Position;
                 position.xy = movement.End;

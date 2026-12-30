@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e2ffe1a71040514386cfb25785a68b7, type: 3}
+  m_Name: Level_DR_Test
+  m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.LevelConfig
+  ArenaCenter: {x: 0, y: 0}
+  ArenaSize: {x: 200, y: 200}
+  MinSpawnRadius: 7
+  MaxSpawnRadius: 18
+  CameraMargin: 0.5
+  SpawnPositionAttempts: 32
+  RandomSeed: 1
+  EventRetryInterval: 0.25
+  Phases:
+  - Duration: 30
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 4f65f088aa0c7f14089ebb960a06d51f, type: 3}
+      SpawnWeight: 90
+    SpawnInterval: 1
+    SpawnCount: 1
+    EnemyLimit: 1
+    AttackBudget: 2
+    ExperienceMultiplier: 1
+  Events:
+  - Time: 1
+    EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    Count: 100
+    Swarm: 1

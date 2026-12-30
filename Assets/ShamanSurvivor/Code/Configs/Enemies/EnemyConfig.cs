@@ -40,6 +40,14 @@ namespace ShamanSurvivor.Configs
         [Header("Active Attacks")]
         public EnemyAttackConfig[] Attacks = System.Array.Empty<EnemyAttackConfig>();
 
+        [Header("Control Diminishing Returns")]
+        public bool DREnabled = true;
+        [Range(0f, 1f)] public float InstantDRGain = 0.2f;
+        [Min(0f)] public float ContinuousDRGainPerSecond = 0.4f;
+        [Min(0f)] public float DRRecoveryDelay = 2f;
+        [Min(0f)] public float DRImmunityDuration = 3f;
+        [Min(0.01f)] public float DRRecoveryDuration = 4f;
+
         [Header("Relocation")]
         public bool RelocationEnabled = true;
         [Min(0.01f)]

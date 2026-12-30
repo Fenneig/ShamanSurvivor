@@ -55,6 +55,16 @@ namespace ShamanSurvivor.Authoring
                 SetComponentEnabled<Dead>(entity, false);
                 AddBuffer<Slow>(entity);
                 AddComponent<Stun>(entity);
+                AddBuffer<HardControlRequest>(entity);
+                AddComponent(entity, new ControlDiminishingReturns
+                {
+                    Enabled = config.DREnabled,
+                    InstantGain = math.saturate(config.InstantDRGain),
+                    ContinuousGainPerSecond = math.max(0f, config.ContinuousDRGainPerSecond),
+                    RecoveryDelay = math.max(0f, config.DRRecoveryDelay),
+                    ImmunityDuration = math.max(0f, config.DRImmunityDuration),
+                    RecoveryDuration = math.max(0.01f, config.DRRecoveryDuration)
+                });
 
                 AddComponent<LightningRod>(entity);
                 SetComponentEnabled<LightningRod>(entity, false);
@@ -124,7 +134,6 @@ namespace ShamanSurvivor.Authoring
                 float preferred = math.max(0f, config.PreferredAttackDistance);
                 float bestError = float.PositiveInfinity;
                 float stoppingDistance = 0f;
-                
                 for (int i = 0; i < attacks.Length; i++)
                 {
                     var attack = attacks[i];
@@ -135,7 +144,6 @@ namespace ShamanSurvivor.Authoring
                     bestError = error;
                     stoppingDistance = distance;
                 }
-                
                 if (bestError < float.PositiveInfinity)
                     AddComponent(entity, new EnemyCombatBehavior
                     {

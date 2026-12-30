@@ -44,11 +44,13 @@ namespace ShamanSurvivor.Runtime
             if (DisplacementLookup.HasComponent(entity))
             {
                 var displacement = DisplacementLookup[entity];
-                bool active = displacement.RemainingDistance > 0f && displacement.Speed > 0f && resistance < 1f;
+                float forcedResistance = 1f - (1f - resistance) * (1f - math.saturate(displacement.DynamicResistance));
+                bool active = displacement.RemainingDistance > 0f && displacement.Speed > 0f && forcedResistance < 1f;
                 if (active)
-                    ownVelocity *= resistance;
-                forcedVelocity = EnemyDisplacementUtility.CalculateForcedVelocity(ref displacement, resistance, DeltaTime);
-                displacement.BlocksContactDamage = active && math.lengthsq(forcedVelocity) > math.lengthsq(ownVelocity);
+                    ownVelocity *= forcedResistance;
+                forcedVelocity = EnemyDisplacementUtility.CalculateForcedVelocity(ref displacement, forcedResistance, DeltaTime);
+                float ownStep = math.min(math.length(ownVelocity) * DeltaTime, remaining);
+                displacement.BlocksContactDamage = active && math.lengthsq(forcedVelocity * DeltaTime) > ownStep * ownStep;
                 DisplacementLookup[entity] = displacement;
             }
             float2 ownDelta = math.normalizesafe(ownVelocity) * math.min(math.length(ownVelocity) * DeltaTime, remaining);

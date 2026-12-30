@@ -42,8 +42,7 @@ namespace ShamanSurvivor.Runtime
             var hits = SystemAPI.GetBuffer<TidalAuraWaveHit>(_storage);
             int index = FindAbility(abilities);
             EvolutionId evolution = SystemAPI.HasBuffer<EvolvedAbility>(player)
-                ? AbilityEvolutionUtility.GetEvolution(
-                    SystemAPI.GetBuffer<EvolvedAbility>(player), AbilityId.TidalAura)
+                ? AbilityEvolutionUtility.GetEvolution(SystemAPI.GetBuffer<EvolvedAbility>(player), AbilityId.TidalAura)
                 : EvolutionId.None;
             if (index < 0 || !TryFindDefinition(definitions, out var definition))
             {
@@ -51,8 +50,7 @@ namespace ShamanSurvivor.Runtime
                 SystemAPI.SetComponent(_storage, default(TidalAuraVisualState));
                 return;
             }
-            if (!IsSupportedEvolution(evolution) || !SystemAPI.HasComponent<TidalAuraDefinition>(catalog))
-                evolution = EvolutionId.None;
+            if (!IsSupportedEvolution(evolution) || !SystemAPI.HasComponent<TidalAuraDefinition>(catalog)) evolution = EvolutionId.None;
             if (_owner != player || _previousEvolution != evolution) Reset(player, evolution, pressure, waves, hits);
             var settings = evolution == EvolutionId.None ? default : SystemAPI.GetComponent<TidalAuraDefinition>(catalog);
             var upgrades = SystemAPI.GetBuffer<UpgradeProgress>(player);
@@ -69,19 +67,17 @@ namespace ShamanSurvivor.Runtime
                 Owner = player,
                 Evolution = evolution,
                 InnerRadius = radius,
-                OuterRadius = evolution == EvolutionId.TidalAura_OceanStorm
-                    ? radius * math.max(1f, settings.OuterRadiusMultiplier) : radius,
+                OuterRadius = evolution == EvolutionId.TidalAura_OceanStorm ? radius * math.max(1f, settings.OuterRadiusMultiplier) : radius,
                 WaveTicks = _waveTicks,
                 TicksPerWave = math.max(1, settings.TicksPerWave),
                 CooldownPhase = 1f - math.saturate(ability.CooldownRemaining / interval)
             };
             SystemAPI.SetComponent(_storage, visualState);
             if (ticks == 0 && waves.Length == 0 && evolution != EvolutionId.TidalAura_DeepPressure) return;
-
             state.Dependency.Complete();
             state.EntityManager.CompleteDependencyBeforeRW<Dead>();
             state.EntityManager.CompleteDependencyBeforeRW<DamageEvent>();
-            state.EntityManager.CompleteDependencyBeforeRW<ForcedDisplacement>();
+            state.EntityManager.CompleteDependencyBeforeRW<HardControlRequest>();
             var gridHandle = state.WorldUnmanaged.GetExistingUnmanagedSystem<EnemySpatialGridSystem>();
             ref var gridSystem = ref state.WorldUnmanaged.GetUnsafeSystemRef<EnemySpatialGridSystem>(gridHandle);
             gridSystem.BuildHandle.Complete();
@@ -90,16 +86,15 @@ namespace ShamanSurvivor.Runtime
             var health = SystemAPI.GetComponentLookup<Health>(true);
             var damageLookup = SystemAPI.GetBufferLookup<DamageEvent>();
             var dead = SystemAPI.GetComponentLookup<Dead>();
-            var displacement = SystemAPI.GetComponentLookup<ForcedDisplacement>();
+            var control = SystemAPI.GetBufferLookup<HardControlRequest>();
             if (evolution == EvolutionId.TidalAura_DeepPressure)
                 TidalAuraPressure.RemoveOutside(pressure, center, radius, SystemAPI.GetComponentLookup<LocalTransform>(true), dead);
-
-            TidalAuraWaveUtility.Advance(waves, hits, dt, grid, ref health, ref damageLookup, ref dead, ref displacement);
+            TidalAuraWaveUtility.Advance(waves, hits, dt, grid, ref health, ref damageLookup, ref dead, ref control);
             if (ticks == 0) return;
             ApplyAura(player, center, radius, damage, ticks, evolution, settings, definition.DamageElement,
                 grid, pressure, ref health, ref damageLookup, ref dead);
             if (evolution == EvolutionId.TidalAura_TidalWave)
-                {
+            {
                 SpawnWaves(waves, player, center, radius, damage, ticks, settings, definition.DamageElement);
                 visualState.WaveTicks = _waveTicks;
                 SystemAPI.SetComponent(_storage, visualState);

@@ -16,7 +16,7 @@ MonoBehaviour:
   Damage: 2.5
   DamageElement: 4
   Range: 8
-  AttackInterval: 3
+  AttackInterval: 1
   CanUnlock: 1
   ProjectilePrefab: {fileID: 2929988893149068468, guid: a3eb57b9eee7a6a4f87d5c030416242e, type: 3}
   ProjectileSpeed: 5

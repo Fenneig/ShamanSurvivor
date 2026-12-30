@@ -9,5 +9,6 @@ namespace ShamanSurvivor.Runtime
         public float RemainingDistance;
         public float Speed;
         public bool BlocksContactDamage;
+        public float DynamicResistance;
     }
 }

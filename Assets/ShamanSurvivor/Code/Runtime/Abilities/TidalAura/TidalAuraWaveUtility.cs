@@ -1,4 +1,4 @@
-﻿using Unity.Collections;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -9,7 +9,7 @@ namespace ShamanSurvivor.Runtime
         public static void Advance(DynamicBuffer<TidalAuraWave> waves, DynamicBuffer<TidalAuraWaveHit> hits,
             float dt, NativeParallelMultiHashMap<int2, EnemySpatialEntry>.ReadOnly grid,
             ref ComponentLookup<Health> health, ref BufferLookup<DamageEvent> damage,
-            ref ComponentLookup<Dead> dead, ref ComponentLookup<ForcedDisplacement> displacement)
+            ref ComponentLookup<Dead> dead, ref BufferLookup<HardControlRequest> control)
         {
             if (waves.Length == 0) return;
             using NativeList<EnemySpatialEntry> targets = new(Allocator.Temp);
@@ -27,13 +27,10 @@ namespace ShamanSurvivor.Runtime
                     if (!DamageUtility.TryAddDamage(entry.Entity, ref health, ref damage, ref dead,
                         new DamageEvent { Source = wave.Source, Amount = wave.Damage, Element = wave.Element })) continue;
                     hits.Add(new TidalAuraWaveHit { WaveId = wave.Id, Target = entry.Entity });
-                    if (!dead.IsComponentEnabled(entry.Entity) && displacement.HasComponent(entry.Entity) && wave.KnockbackDistance > 0f)
-                        displacement[entry.Entity] = new ForcedDisplacement
-                        {
-                            Direction = math.normalizesafe(entry.Position - wave.Center, new float2(1, 0)),
-                            RemainingDistance = wave.KnockbackDistance,
-                            Speed = wave.KnockbackSpeed
-                        };
+                    if (!dead.IsComponentEnabled(entry.Entity) && control.HasBuffer(entry.Entity) && wave.KnockbackDistance > 0f)
+                        HardControlUtility.QueueDisplacement(control[entry.Entity],
+                            math.normalizesafe(entry.Position - wave.Center, new float2(1, 0)),
+                            wave.KnockbackDistance, wave.KnockbackSpeed);
                 }
                 wave.Radius = next;
                 if (next < wave.MaxRadius) { waves[i++] = wave; continue; }

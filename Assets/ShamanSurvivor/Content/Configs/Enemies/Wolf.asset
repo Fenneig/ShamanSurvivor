@@ -25,7 +25,12 @@ MonoBehaviour:
   PreferredAttackDistance: 6
   Attacks:
   - {fileID: 11400000, guid: 0a52ec5c958354f439c4488f0ffb44c4, type: 2}
-  - {fileID: 11400000, guid: e0d445b440991db4b883eef7aacbe743, type: 2}
+  DREnabled: 1
+  InstantDRGain: 0.3
+  ContinuousDRGainPerSecond: 0.5
+  DRRecoveryDelay: 2
+  DRImmunityDuration: 3
+  DRRecoveryDuration: 4
   RelocationEnabled: 1
   RelocationDistance: 30
   RelocationSpawnDistance: 18

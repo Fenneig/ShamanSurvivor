@@ -24,13 +24,9 @@ namespace ShamanSurvivor.Runtime
             var health = SystemAPI.GetComponentLookup<Health>(true);
             var damage = SystemAPI.GetBufferLookup<DamageEvent>();
             var dead = SystemAPI.GetComponentLookup<Dead>();
+            var control = SystemAPI.GetBufferLookup<HardControlRequest>();
             using NativeList<EnemySpatialEntry> targets = new(Allocator.Temp);
-            foreach (var (zone,
-                         pose,
-                         entity) in
-                     SystemAPI.Query<RefRW<WaterWhirlpool>, 
-                             RefRO<LocalTransform>>()
-                         .WithEntityAccess())
+            foreach (var (zone, pose, entity) in SystemAPI.Query<RefRW<WaterWhirlpool>, RefRO<LocalTransform>>().WithEntityAccess())
             {
                 float dt = math.min(SystemAPI.Time.DeltaTime, zone.ValueRO.Remaining);
                 zone.ValueRW.Remaining -= dt;
@@ -47,21 +43,12 @@ namespace ShamanSurvivor.Runtime
                             Source = zone.ValueRO.Source, Element = zone.ValueRO.Element,
                             Amount = zone.ValueRO.Damage * ticks
                         });
-                    
-                    if (!SystemAPI.HasComponent<ForcedDisplacement>(target.Entity) ||
-                        !SystemAPI.HasComponent<LocalTransform>(target.Entity)) continue;
-                    
-                    if (SystemAPI.HasComponent<Dead>(target.Entity) &&
-                        SystemAPI.IsComponentEnabled<Dead>(target.Entity)) continue;
-                    
-                    var displacement = SystemAPI.GetComponent<ForcedDisplacement>(target.Entity);
+                    if (!control.HasBuffer(target.Entity) || !SystemAPI.HasComponent<LocalTransform>(target.Entity)) continue;
+                    if (dead.HasComponent(target.Entity) && dead.IsComponentEnabled(target.Entity)) continue;
                     float2 offset = pose.ValueRO.Position.xy - SystemAPI.GetComponent<LocalTransform>(target.Entity).Position.xy;
-                    displacement.Direction = math.normalizesafe(offset);
-                    displacement.RemainingDistance = math.min(math.length(offset), zone.ValueRO.PullSpeed * dt);
-                    displacement.Speed = zone.ValueRO.PullSpeed;
-                    SystemAPI.SetComponent(target.Entity, displacement);
+                    float distance = math.min(math.length(offset), zone.ValueRO.PullSpeed * dt);
+                    HardControlUtility.QueuePull(control[target.Entity], offset, distance, zone.ValueRO.PullSpeed, dt);
                 }
-
                 if (zone.ValueRO.Remaining <= 0) ecb.DestroyEntity(entity);
             }
         }
