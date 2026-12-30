@@ -37,6 +37,14 @@ namespace ShamanSurvivor.Authoring
                     Strength = config.SeparationStrength
                 });
                 AddComponent(entity, new ExperienceReward { Value = config.ExperienceReward });
+                if (config.IsElite)
+                {
+                    AddComponent<EliteTag>(entity);
+                    AddComponent(entity, new EvolutionSpiritReward
+                    {
+                        CollectRadius = math.max(0.01f, config.EvolutionSpiritCollectRadius)
+                    });
+                }
                 AddComponent(entity, new Burning
                 {
                     Source = Entity.Null,

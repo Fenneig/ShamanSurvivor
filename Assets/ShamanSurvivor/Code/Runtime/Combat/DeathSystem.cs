@@ -1,4 +1,4 @@
-﻿using Unity.Burst;
+using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
 
@@ -23,8 +23,8 @@ namespace ShamanSurvivor.Runtime
                 .CreateCommandBuffer(state.WorldUnmanaged);
 
             bool hasDropSettings = SystemAPI.TryGetSingleton(out ExperienceDropSettings dropSettings);
-
             ComponentLookup<ExperienceReward> rewardLookup = SystemAPI.GetComponentLookup<ExperienceReward>(true);
+            ComponentLookup<EvolutionSpiritReward> spiritLookup = SystemAPI.GetComponentLookup<EvolutionSpiritReward>(true);
 
             foreach (var (health, transform, entity) in SystemAPI.Query<RefRO<Health>, RefRO<LocalTransform>>()
                          .WithAll<DestroyOnDeath, Dead>()
@@ -47,7 +47,10 @@ namespace ShamanSurvivor.Runtime
                         ecb.SetComponent(orb, orbData);
                     }
                 }
-                
+
+                if (spiritLookup.HasComponent(entity))
+                    EvolutionSpiritDropUtility.Spawn(ecb, transform.ValueRO.Position, spiritLookup[entity]);
+
                 ecb.DestroyEntity(entity);
             }
         }

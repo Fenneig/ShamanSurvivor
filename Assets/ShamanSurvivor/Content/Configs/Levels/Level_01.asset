@@ -79,3 +79,7 @@ MonoBehaviour:
     EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
     Count: 1000
     Swarm: 0
+  - Time: 20
+    EnemyPrefab: {fileID: 8689706146014545016, guid: f1d67dd8417e3db4e816ff61b8fe2146, type: 3}
+    Count: 1
+    Swarm: 0

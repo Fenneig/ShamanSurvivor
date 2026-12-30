@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cb094dd17664e70b7eab82f443c7be1, type: 3}
+  m_Name: Elite_Wolf
+  m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Code.EnemyConfig
+  MoveSpeed: 4.5
+  HitRadius: 0.5
+  MaxHealth: 1
+  ContactDamage: 20
+  ContactDamageInterval: 1
+  SeparationSearchRadius: 1.25
+  PersonalSpace: 0.05
+  SeparationStrength: 8
+  ExperienceReward: 20
+  IsElite: 1
+  EvolutionSpiritCollectRadius: 0.65
+  CombatArchetype: 0
+  PreferredAttackDistance: 6
+  Attacks:
+  - {fileID: 11400000, guid: b6bbaeaf53ea738469f6ee26f0e4a6af, type: 2}
+  DREnabled: 1
+  InstantDRGain: 0.3
+  ContinuousDRGainPerSecond: 0.5
+  DRRecoveryDelay: 2
+  DRImmunityDuration: 3
+  DRRecoveryDuration: 4
+  RelocationEnabled: 1
+  RelocationDistance: 30
+  RelocationSpawnDistance: 18
+  RelocationCooldown: 1

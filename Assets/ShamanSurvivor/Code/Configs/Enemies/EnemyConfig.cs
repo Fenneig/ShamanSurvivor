@@ -31,6 +31,10 @@ namespace ShamanSurvivor.Configs
         [Min(0)]
         public int ExperienceReward = 1;
 
+        [Header("Elite")]
+        public bool IsElite;
+        [Min(0.01f)] public float EvolutionSpiritCollectRadius = 0.65f;
+
         [Header("Combat Behavior")]
         public EnemyCombatArchetype CombatArchetype = EnemyCombatArchetype.Melee;
         [Min(0f)]
