@@ -10,18 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad1c47d1b22920f488452197282c5898, type: 3}
-  m_Name: Wolf Dash Attack Elite
+  m_Name: Fire lord Dash Attack
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.EnemyAttackConfig
   AttackType: 0
   Damage: 40
-  MinRange: 3
-  MaxRange: 8
-  WindupDuration: 0.65
-  ActiveDuration: 0.35
-  RecoveryDuration: 0.7
-  Cooldown: 5
+  MinRange: 5
+  MaxRange: 10
+  WindupDuration: 1
+  ActiveDuration: 0.7
+  RecoveryDuration: 1
+  Cooldown: 20
   HitShape: 0
-  HitSize: {x: 10, y: 1.2}
+  HitSize: {x: 15, y: 2}
   TelegraphFillMode: 0
   Weight: 5
-  Interruptible: 1
+  Interruptible: 0

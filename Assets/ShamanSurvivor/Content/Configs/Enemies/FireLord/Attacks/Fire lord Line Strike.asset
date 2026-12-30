@@ -10,18 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ad1c47d1b22920f488452197282c5898, type: 3}
-  m_Name: Test_LineStrike
+  m_Name: Fire lord Line Strike
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Configs.EnemyAttackConfig
   AttackType: 1
-  Damage: 15
+  Damage: 20
   MinRange: 0
-  MaxRange: 5.5
-  WindupDuration: 1.2
-  ActiveDuration: 0.25
-  RecoveryDuration: 0.8
-  Cooldown: 3
+  MaxRange: 10
+  WindupDuration: 1.5
+  ActiveDuration: 0.5
+  RecoveryDuration: 0.75
+  Cooldown: 30
   HitShape: 0
-  HitSize: {x: 9, y: 1.2}
+  HitSize: {x: 12, y: 4}
   TelegraphFillMode: 0
-  Weight: 1
-  Interruptible: 1
+  Weight: 3
+  Interruptible: 0

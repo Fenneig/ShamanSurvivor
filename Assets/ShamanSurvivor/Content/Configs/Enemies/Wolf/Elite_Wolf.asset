@@ -10,28 +10,31 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2cb094dd17664e70b7eab82f443c7be1, type: 3}
-  m_Name: Boar
+  m_Name: Elite_Wolf
   m_EditorClassIdentifier: ShamanSurvivor.Configs::ShamanSurvivor.Code.EnemyConfig
-  MoveSpeed: 1.5
-  HitRadius: 0.7
-  MaxHealth: 500
-  ContactDamage: 10
+  MoveSpeed: 4.5
+  HitRadius: 0.5
+  MaxHealth: 150
+  ContactDamage: 20
   ContactDamageInterval: 1
   SeparationSearchRadius: 1.25
-  PersonalSpace: 0.1
-  SeparationStrength: 10
+  PersonalSpace: 0.05
+  SeparationStrength: 8
   ExperienceReward: 20
+  IsFinalBoss: 0
+  IsElite: 1
+  EvolutionSpiritCollectRadius: 0.65
   CombatArchetype: 0
   PreferredAttackDistance: 6
   Attacks:
-  - {fileID: 11400000, guid: e0d445b440991db4b883eef7aacbe743, type: 2}
+  - {fileID: 11400000, guid: b6bbaeaf53ea738469f6ee26f0e4a6af, type: 2}
   DREnabled: 1
-  InstantDRGain: 0.2
-  ContinuousDRGainPerSecond: 0.4
-  DRRecoveryDelay: 5
-  DRImmunityDuration: 5
-  DRRecoveryDuration: 15
-  RelocationEnabled: 0
+  InstantDRGain: 0.3
+  ContinuousDRGainPerSecond: 0.5
+  DRRecoveryDelay: 2
+  DRImmunityDuration: 3
+  DRRecoveryDuration: 4
+  RelocationEnabled: 1
   RelocationDistance: 30
   RelocationSpawnDistance: 18
   RelocationCooldown: 1

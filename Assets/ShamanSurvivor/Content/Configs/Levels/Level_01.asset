@@ -21,16 +21,14 @@ MonoBehaviour:
   RandomSeed: 1
   EventRetryInterval: 0.25
   Phases:
-  - Duration: 30
+  - Duration: 15
     EnemyPool:
     - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
-      SpawnWeight: 90
-    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
-      SpawnWeight: 50
+      SpawnWeight: 1
     SpawnInterval: 0.5
     SpawnCount: 3
     EnemyLimit: 100
-    AttackBudget: 2
+    AttackBudget: 0
     ExperienceMultiplier: 1
   - Duration: 30
     EnemyPool:
@@ -41,19 +39,56 @@ MonoBehaviour:
     SpawnInterval: 0.5
     SpawnCount: 4
     EnemyLimit: 150
-    AttackBudget: 5
+    AttackBudget: 2
     ExperienceMultiplier: 1
-  - Duration: 300
+  - Duration: 15
     EnemyPool:
     - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
       SpawnWeight: 10
     - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
       SpawnWeight: 90
-    SpawnInterval: 3
+    SpawnInterval: 0.5
+    SpawnCount: 4
+    EnemyLimit: 150
+    AttackBudget: 3
+    ExperienceMultiplier: 1
+  - Duration: 60
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+      SpawnWeight: 1
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 5
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 4f65f088aa0c7f14089ebb960a06d51f, type: 3}
+      SpawnWeight: 3
+    SpawnInterval: 0.2
     SpawnCount: 2
-    EnemyLimit: 50
-    AttackBudget: 1
-    ExperienceMultiplier: 0.1
+    EnemyLimit: 200
+    AttackBudget: 4
+    ExperienceMultiplier: 1
+  - Duration: 60
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+      SpawnWeight: 1
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 8
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 4f65f088aa0c7f14089ebb960a06d51f, type: 3}
+      SpawnWeight: 10
+    SpawnInterval: 0.2
+    SpawnCount: 2
+    EnemyLimit: 200
+    AttackBudget: 5
+    ExperienceMultiplier: 1
+  - Duration: 60
+    EnemyPool:
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 3d01e1b764c0457458fc09c7aa022d30, type: 3}
+      SpawnWeight: 3
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 4f65f088aa0c7f14089ebb960a06d51f, type: 3}
+      SpawnWeight: 10
+    SpawnInterval: 0.2
+    SpawnCount: 2
+    EnemyLimit: 200
+    AttackBudget: 0
+    ExperienceMultiplier: 1
   Events:
   - Time: 15
     EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
@@ -77,9 +112,17 @@ MonoBehaviour:
     Swarm: 1
   - Time: 120
     EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
-    Count: 1000
+    Count: 400
     Swarm: 0
-  - Time: 20
+  - Time: 60
     EnemyPrefab: {fileID: 8689706146014545016, guid: f1d67dd8417e3db4e816ff61b8fe2146, type: 3}
+    Count: 1
+    Swarm: 0
+  - Time: 180
+    EnemyPrefab: {fileID: 8689706146014545016, guid: f1d67dd8417e3db4e816ff61b8fe2146, type: 3}
+    Count: 1
+    Swarm: 0
+  - Time: 300
+    EnemyPrefab: {fileID: 8689706146014545016, guid: 1766d432d2126d34798146233b7bd48f, type: 3}
     Count: 1
     Swarm: 0

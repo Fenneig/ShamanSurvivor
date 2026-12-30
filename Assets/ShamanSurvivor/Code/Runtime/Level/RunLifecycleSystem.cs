@@ -9,6 +9,7 @@ namespace ShamanSurvivor.Runtime
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<RunState>();
+            state.RequireForUpdate<RunRequest>();
             state.RequireForUpdate<GameFlowState>();
         }
 
@@ -18,23 +19,19 @@ namespace ShamanSurvivor.Runtime
             var request = SystemAPI.GetSingletonRW<RunRequest>();
             var command = request.ValueRO.Command;
             request.ValueRW.Command = RunCommand.None;
-            
+
             if (!SystemAPI.TryGetSingletonEntity<PlayerTag>(out var player) ||
-                !SystemAPI.HasComponent<Health>(player)) return;
-            
+                !SystemAPI.HasComponent<Health>(player))
+                return;
+
             if (run.ValueRO.Phase == RunPhase.Preparing)
                 run.ValueRW.Phase = RunPhase.MainPhase;
-            
-            if (!RunTransitionUtility.IsActive(run.ValueRO.Phase)) 
-                return;
-            
-            if (SystemAPI.GetComponent<Health>(player).Current <= 0f)
-            {
-                RunTransitionUtility.Finish(ref run.ValueRW, RunPhase.Defeat);
-                return;
-            }
 
-            RunTransitionUtility.Apply(ref run.ValueRW, command, SystemAPI.GetSingleton<GameFlowState>().Phase != GamePhase.Playing);
+            if (!RunTransitionUtility.IsActive(run.ValueRO.Phase))
+                return;
+
+            RunTransitionUtility.Apply(ref run.ValueRW, command,
+                SystemAPI.GetSingleton<GameFlowState>().Phase != GamePhase.Playing);
         }
     }
 }

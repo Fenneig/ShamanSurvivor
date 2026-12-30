@@ -31,6 +31,9 @@ namespace ShamanSurvivor.Configs
         [Min(0)]
         public int ExperienceReward = 1;
 
+        [Header("Final Boss")]
+        public bool IsFinalBoss;
+
         [Header("Elite")]
         public bool IsElite;
         [Min(0.01f)] public float EvolutionSpiritCollectRadius = 0.65f;

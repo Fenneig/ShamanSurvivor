@@ -52,6 +52,7 @@ namespace ShamanSurvivor.Runtime
             var controlLookup = SystemAPI.GetComponentLookup<ControlDiminishingReturns>(true);
             var displacementLookup = SystemAPI.GetComponentLookup<ForcedDisplacement>(true);
             var contactLookup = SystemAPI.GetComponentLookup<ContactDamage>();
+            var bossLookup = SystemAPI.GetComponentLookup<FinalBossTag>(true);
             using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
 
             int occupied = 0;
@@ -90,15 +91,15 @@ namespace ShamanSurvivor.Runtime
                 if (current.Phase != EnemyAttackPhase.Idle)
                     EnemyAttackExecutionUtility.Advance(entity, ref current, ref transform.ValueRW, definitions,
                         math.max(0f, body.ValueRO.Value), playerPosition, playerRadius, dt, now, arena, walls, damage, ref contactLookup);
-                if (EnemyAttackStateUtility.OccupiesSlot(current.Phase)) occupied++;
+                if (!bossLookup.HasComponent(entity) && EnemyAttackStateUtility.OccupiesSlot(current.Phase)) occupied++;
             }
 
-            if (occupied >= budget) return;
             foreach (var (transform, body, health, attack, definitions, entity) in
                      SystemAPI.Query<RefRO<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
                          .WithAll<EnemyTag>().WithNone<Dead>().WithEntityAccess())
             {
-                if (occupied >= budget) break;
+                bool isBoss = bossLookup.HasComponent(entity);
+                if (!isBoss && occupied >= budget) continue;
                 ref var current = ref attack.ValueRW;
                 if (health.ValueRO.Current <= 0f || current.Phase != EnemyAttackPhase.Idle ||
                     current.BlockStartThisFrame || StunUtility.IsActive(entity, stunLookup) ||
@@ -108,7 +109,7 @@ namespace ShamanSurvivor.Runtime
                     math.max(0f, body.ValueRO.Value), now, arena, walls, ref _random,
                     out int index, out float2 direction, out float pathLength)) continue;
                 EnemyAttackLifecycleUtility.Start(ref current, definitions[index], index, position, direction, pathLength);
-                occupied++;
+                if (!isBoss) occupied++;
             }
         }
     }

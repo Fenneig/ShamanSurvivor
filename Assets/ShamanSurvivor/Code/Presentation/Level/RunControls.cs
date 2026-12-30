@@ -9,20 +9,18 @@ namespace ShamanSurvivor.Presentation
         public void Pause() => Request(RunCommand.Pause);
         public void Resume() => Request(RunCommand.Resume);
         public void Exit() => Request(RunCommand.Exit);
-        public void TestVictory() => Request(RunCommand.Victory);
+
         private static void Request(RunCommand command)
         {
             var world = World.DefaultGameObjectInjectionWorld;
-            
-            if (world == null || !world.IsCreated) 
+            if (world == null || !world.IsCreated)
                 return;
-            
+
             var manager = world.EntityManager;
             using var query = manager.CreateEntityQuery(ComponentType.ReadWrite<RunRequest>());
-            
-            if (query.CalculateEntityCount() != 1) 
+            if (query.CalculateEntityCount() != 1)
                 return;
-            
+
             manager.SetComponentData(query.GetSingletonEntity(), new RunRequest { Command = command });
         }
     }

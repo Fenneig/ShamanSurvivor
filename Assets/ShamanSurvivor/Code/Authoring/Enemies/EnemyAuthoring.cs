@@ -24,6 +24,8 @@ namespace ShamanSurvivor.Authoring
                 DependsOn(config);
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
                 AddComponent(entity, new EnemyTag());
+                if (config.IsFinalBoss)
+                    AddComponent<FinalBossTag>(entity);
                 AddComponent(entity, new EnemyMovement { Speed = config.MoveSpeed });
                 AddComponent(entity, new Health { Max = config.MaxHealth, Current = config.MaxHealth });
                 AddComponent(entity, new HitRadius { Value = config.HitRadius });
