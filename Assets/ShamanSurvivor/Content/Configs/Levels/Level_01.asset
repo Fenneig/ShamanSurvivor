@@ -18,17 +18,18 @@ MonoBehaviour:
   MaxSpawnRadius: 18
   CameraMargin: 0.5
   SpawnPositionAttempts: 32
+  RandomizeEachRun: 1
   RandomSeed: 1
   EventRetryInterval: 0.25
   Phases:
   - Duration: 15
     EnemyPool:
-    - EnemyPrefab: {fileID: 8689706146014545016, guid: cc83cab32ccae0e458e61a77204e06f8, type: 3}
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: b839ad73df3f50045a91b04d42a80d56, type: 3}
       SpawnWeight: 1
     SpawnInterval: 0.5
     SpawnCount: 3
     EnemyLimit: 100
-    AttackBudget: 0
+    AttackBudget: 3
     ExperienceMultiplier: 1
   - Duration: 30
     EnemyPool:

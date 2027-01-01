@@ -20,6 +20,7 @@ namespace ShamanSurvivor.Runtime
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<EnemyAttackState>();
+            state.RequireForUpdate<EndSimulationEntityCommandBufferSystem.Singleton>();
             state.RequireForUpdate<PlayerTag>();
             state.RequireForUpdate<RunTime>();
             state.RequireForUpdate<RunRandomSeed>();
@@ -56,6 +57,8 @@ namespace ShamanSurvivor.Runtime
             var bossLookup = SystemAPI.GetComponentLookup<FinalBossTag>(true);
             using var walls = _wallQuery.ToComponentDataArray<StoneWall>(Allocator.Temp);
 
+            var ecb = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>()
+                .CreateCommandBuffer(state.WorldUnmanaged);
             int occupied = 0;
             foreach (var (transform, body, health, attack, definitions, entity) in
                      SystemAPI.Query<RefRW<LocalTransform>, RefRO<HitRadius>, RefRO<Health>, RefRW<EnemyAttackState>, DynamicBuffer<EnemyAttackDefinition>>()
@@ -91,7 +94,7 @@ namespace ShamanSurvivor.Runtime
                 }
                 if (current.Phase != EnemyAttackPhase.Idle)
                     EnemyAttackExecutionUtility.Advance(entity, ref current, ref transform.ValueRW, definitions,
-                        math.max(0f, body.ValueRO.Value), playerPosition, playerRadius, dt, now, arena, walls, damage, ref contactLookup);
+                        math.max(0f, body.ValueRO.Value), playerPosition, playerRadius, dt, now, arena, walls, damage, ref contactLookup, ecb);
                 if (!bossLookup.HasComponent(entity) && EnemyAttackStateUtility.OccupiesSlot(current.Phase)) occupied++;
             }
 

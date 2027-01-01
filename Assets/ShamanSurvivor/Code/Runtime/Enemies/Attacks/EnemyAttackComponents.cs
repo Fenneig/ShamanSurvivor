@@ -1,6 +1,7 @@
 using ShamanSurvivor.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace ShamanSurvivor.Runtime
 {
@@ -22,6 +23,10 @@ namespace ShamanSurvivor.Runtime
         public EnemyAttackTelegraphFillMode TelegraphFillMode;
         public float Weight;
         public bool Interruptible;
+        public float ProjectileSpeed;
+        public float ProjectileRange;
+        public float ProjectileHitRadius;
+        public UnityObjectRef<GameObject> ProjectilePrefab;
         public double NextReadyTime;
     }
 

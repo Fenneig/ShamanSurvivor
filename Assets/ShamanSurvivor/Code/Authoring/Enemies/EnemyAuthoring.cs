@@ -108,14 +108,22 @@ namespace ShamanSurvivor.Authoring
                 {
                     if (attack == null) continue;
                     DependsOn(attack);
-                    if ((attack.AttackType != EnemyAttackType.Dash && attack.AttackType != EnemyAttackType.LineStrike) ||
-                        attack.HitShape != EnemyAttackHitShape.Capsule ||
-                        attack.HitSize.x <= 0f || attack.HitSize.y <= 0f ||
-                        attack.MaxRange < math.max(0f, attack.MinRange))
+                    bool isProjectile = attack.AttackType == EnemyAttackType.Projectile;
+                    bool validGeometry = isProjectile
+                        ? attack.ProjectilePrefab != null &&
+                          math.isfinite(attack.ProjectileSpeed) && attack.ProjectileSpeed > 0f &&
+                          math.isfinite(attack.ProjectileRange) && attack.ProjectileRange > 0.001f &&
+                          math.isfinite(attack.ProjectileHitRadius) && attack.ProjectileHitRadius > 0f
+                        : (attack.AttackType == EnemyAttackType.Dash || attack.AttackType == EnemyAttackType.LineStrike) &&
+                          attack.HitShape == EnemyAttackHitShape.Capsule &&
+                          attack.HitSize.x > 0f && attack.HitSize.y > 0f;
+                    if (!validGeometry || attack.MaxRange < math.max(0f, attack.MinRange))
                     {
                         Debug.LogWarning("Invalid or unsupported enemy attack: " + attack.name, authoring);
                         continue;
                     }
+                    if (isProjectile)
+                        DependsOn(attack.ProjectilePrefab);
                     attacks.Add(new EnemyAttackDefinition
                     {
                         AttackType = attack.AttackType,
@@ -126,11 +134,15 @@ namespace ShamanSurvivor.Authoring
                         ActiveDuration = math.max(0.01f, attack.ActiveDuration),
                         RecoveryDuration = math.max(0f, attack.RecoveryDuration),
                         Cooldown = math.max(0f, attack.Cooldown),
-                        HitShape = attack.HitShape,
+                        HitShape = isProjectile ? EnemyAttackHitShape.Capsule : attack.HitShape,
                         HitSize = new float2(attack.HitSize.x, attack.HitSize.y),
                         TelegraphFillMode = attack.TelegraphFillMode,
                         Weight = math.max(0f, attack.Weight),
                         Interruptible = attack.Interruptible,
+                        ProjectileSpeed = isProjectile ? attack.ProjectileSpeed : 0f,
+                        ProjectileRange = isProjectile ? attack.ProjectileRange : 0f,
+                        ProjectileHitRadius = isProjectile ? attack.ProjectileHitRadius : 0f,
+                        ProjectilePrefab = isProjectile ? attack.ProjectilePrefab : null,
                         NextReadyTime = 0d
                     });
                 }

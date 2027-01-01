@@ -26,12 +26,15 @@ namespace ShamanSurvivor.Runtime
                 if (!math.isfinite(definition.Weight) || definition.Weight <= 0f ||
                     definition.NextReadyTime > now || distance < definition.MinRange || distance > definition.MaxRange ||
                     definition.HitShape != EnemyAttackHitShape.Capsule ||
-                    (definition.AttackType != EnemyAttackType.Dash && definition.AttackType != EnemyAttackType.LineStrike))
+                    (definition.AttackType != EnemyAttackType.Dash && definition.AttackType != EnemyAttackType.LineStrike &&
+                     definition.AttackType != EnemyAttackType.Projectile))
                     continue;
                 if (distance <= MinTravel && definition.AttackType == EnemyAttackType.Dash)
                     continue;
-                float length = EnemyDashUtility.ClipDistance(position, direction, definition.HitSize.x,
-                    bodyRadius, arena, walls);
+                float length = definition.AttackType == EnemyAttackType.Projectile
+                    ? definition.ProjectileRange
+                    : EnemyDashUtility.ClipDistance(position, direction, definition.HitSize.x,
+                        bodyRadius, arena, walls);
                 if (length <= MinTravel) continue;
                 total += definition.Weight;
                 if (index < 0 || random.NextFloat() * total < definition.Weight)

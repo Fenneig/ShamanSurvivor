@@ -11,7 +11,8 @@ namespace ShamanSurvivor.Runtime
         public static void Advance(Entity entity, ref EnemyAttackState current, ref LocalTransform transform,
             DynamicBuffer<EnemyAttackDefinition> definitions, float bodyRadius, float2 playerPosition,
             float playerRadius, float dt, double now, in ArenaBounds arena, NativeArray<StoneWall> walls,
-            DynamicBuffer<DamageEvent> damage, ref ComponentLookup<ContactDamage> contactLookup)
+            DynamicBuffer<DamageEvent> damage, ref ComponentLookup<ContactDamage> contactLookup,
+            EntityCommandBuffer ecb)
         {
             if (current.Index < 0 || current.Index >= definitions.Length)
             {
@@ -29,6 +30,16 @@ namespace ShamanSurvivor.Runtime
             switch (current.Phase)
             {
                 case EnemyAttackPhase.Windup:
+                    if (definition.AttackType == EnemyAttackType.Projectile)
+                    {
+                        current.Remaining -= dt;
+                        if (current.Remaining <= 0f)
+                        {
+                            EnemyProjectileSpawnUtility.Spawn(ecb, entity, current, definition);
+                            EnemyAttackLifecycleUtility.Recover(ref current, definitions, definition, now);
+                        }
+                        break;
+                    }
                     current.PathLength = EnemyDashUtility.ClipDistance(position, current.Direction,
                         current.PathLength, bodyRadius, arena, walls);
                     if (current.PathLength <= 0.001f)
@@ -88,6 +99,7 @@ namespace ShamanSurvivor.Runtime
             if (current.Remaining <= 0f || step < requested - 0.00001f || current.Travelled >= current.PathLength - 0.00001f)
                 EnemyAttackLifecycleUtility.Recover(ref current, definitions, definition, now);
         }
+
 
         private static void AdvanceLine(Entity entity, ref EnemyAttackState current,
             DynamicBuffer<EnemyAttackDefinition> definitions, in EnemyAttackDefinition definition, float bodyRadius,

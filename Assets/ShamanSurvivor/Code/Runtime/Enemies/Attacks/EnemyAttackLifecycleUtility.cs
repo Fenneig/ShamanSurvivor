@@ -1,3 +1,4 @@
+using ShamanSurvivor.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -18,7 +19,8 @@ namespace ShamanSurvivor.Runtime
             state.Direction = direction;
             state.PathLength = length;
             state.Travelled = 0f;
-            state.HitRadius = definition.HitSize.y * 0.5f;
+            state.HitRadius = definition.AttackType == EnemyAttackType.Projectile
+                ? definition.ProjectileHitRadius : definition.HitSize.y * 0.5f;
             state.TelegraphFillMode = definition.TelegraphFillMode;
             state.HitPlayer = false;
         }
@@ -42,6 +44,7 @@ namespace ShamanSurvivor.Runtime
             state.Remaining = 0f;
             state.WindupDuration = 0f;
             state.HitPlayer = false;
+
         }
 
         public static void Recover(ref EnemyAttackState state, DynamicBuffer<EnemyAttackDefinition> attacks,
