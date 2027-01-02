@@ -20,6 +20,12 @@ namespace ShamanSurvivor.Runtime
                 return;
             }
             var definition = definitions[current.Index];
+            if (definition.AttackType == EnemyAttackType.TargetedArea)
+            {
+                AdvanceTargetedArea(entity, ref current, definitions, definition, playerPosition,
+                    playerRadius, dt, now, damage, ref contactLookup, ecb);
+                return;
+            }
             float2 position = transform.Position.xy;
             if (EnemyAttackStateUtility.OccupiesSlot(current.Phase) && EnemyAttackLifecycleUtility.PathInvalid(current, position))
             {
@@ -65,6 +71,47 @@ namespace ShamanSurvivor.Runtime
                             playerRadius, dt, now, arena, walls, damage, ref contactLookup);
                     else
                         EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
+                    break;
+                case EnemyAttackPhase.Recovery:
+                    current.Remaining -= dt;
+                    if (current.Remaining <= 0f)
+                        EnemyAttackLifecycleUtility.Finish(ref current, definitions, now);
+                    break;
+            }
+        }
+
+        private static void AdvanceTargetedArea(Entity entity, ref EnemyAttackState current,
+            DynamicBuffer<EnemyAttackDefinition> definitions, in EnemyAttackDefinition definition,
+            float2 playerPosition, float playerRadius, float dt, double now,
+            DynamicBuffer<DamageEvent> damage, ref ComponentLookup<ContactDamage> contactLookup,
+            EntityCommandBuffer ecb)
+        {
+            switch (current.Phase)
+            {
+                case EnemyAttackPhase.Windup:
+                    current.Remaining -= dt;
+                    if (current.Remaining > 0f) return;
+                    current.Phase = EnemyAttackPhase.Active;
+                    current.Remaining = definition.ActiveDuration;
+                    current.BlockContactThisFrame = true;
+                    TryHit(entity, ref current, definition, current.TargetPosition, current.TargetPosition,
+                        playerPosition, playerRadius, dt, damage, ref contactLookup);
+                    Entity impact = ecb.CreateEntity();
+                    ecb.AddComponent(impact, new EnemyAttackImpactEvent
+                    {
+                        Prefab = definition.AttackVFX,
+                        TelegraphColors = definition.TelegraphColors,
+                        Position = current.TargetPosition,
+                        Radius = current.HitRadius,
+                        StartedAt = now,
+                        EndsAt = now + definition.ActiveDuration
+                    });
+                    break;
+                case EnemyAttackPhase.Active:
+                    current.BlockContactThisFrame = true;
+                    current.Remaining -= dt;
+                    if (current.Remaining <= 0f)
+                        EnemyAttackLifecycleUtility.Recover(ref current, definitions, definition, now);
                     break;
                 case EnemyAttackPhase.Recovery:
                     current.Remaining -= dt;

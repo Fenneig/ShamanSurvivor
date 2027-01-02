@@ -9,18 +9,21 @@ namespace ShamanSurvivor.Runtime
         private const float MinTravel = 0.001f;
 
         public static void Start(ref EnemyAttackState state, in EnemyAttackDefinition definition,
-            int index, float2 position, float2 direction, float length)
+            int index, float2 position, float2 direction, float length, float2 targetPosition)
         {
             state.Phase = EnemyAttackPhase.Windup;
             state.Index = index;
             state.Remaining = definition.WindupDuration;
             state.WindupDuration = definition.WindupDuration;
             state.Start = position;
+            state.TargetPosition = definition.AttackType == EnemyAttackType.TargetedArea ? targetPosition : position;
             state.Direction = direction;
             state.PathLength = length;
             state.Travelled = 0f;
-            state.HitRadius = definition.AttackType == EnemyAttackType.Projectile
-                ? definition.ProjectileHitRadius : definition.HitSize.y * 0.5f;
+            state.HitRadius = definition.AttackType == EnemyAttackType.TargetedArea
+                ? definition.Radius
+                : definition.AttackType == EnemyAttackType.Projectile
+                    ? definition.ProjectileHitRadius : definition.HitSize.y * 0.5f;
             state.TelegraphFillMode = definition.TelegraphFillMode;
             state.HitPlayer = false;
         }

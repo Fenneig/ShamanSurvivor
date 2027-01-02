@@ -29,6 +29,7 @@ namespace ShamanSurvivor.Presentation
         private readonly List<Entity> _expired = new();
         private World _world;
         private EntityQuery _query;
+        private EntityQuery _impactsQuery;
         private Material _runtimeFillMaterial;
 
         private void OnEnable()
@@ -47,24 +48,32 @@ namespace ShamanSurvivor.Presentation
             {
                 var attack = attacks[i];
                 if (attack.Phase != EnemyAttackPhase.Windup && attack.Phase != EnemyAttackPhase.Active) continue;
-                if (attack.PathLength <= 0f || attack.HitRadius <= 0f) continue;
+                if (attack.HitRadius <= 0f) continue;
                 Entity entity = entities[i];
                 var definitions = _world.EntityManager.GetBuffer<EnemyAttackDefinition>(entity, true);
                 if (attack.Index < 0 || attack.Index >= definitions.Length) continue;
                 var definition = definitions[attack.Index];
+                if (definition.HitShape != EnemyAttackHitShape.Circle && attack.PathLength <= 0f) continue;
                 bool projectile = definition.AttackType == EnemyAttackType.Projectile;
-                if (projectile && attack.Phase != EnemyAttackPhase.Windup) continue;
-                var colors = ResolveColors(definition, projectile);
-                colors.GetColors(attack.Phase == EnemyAttackPhase.Active, out Color outline, out Color fill);
-                _visible.Add(entity);
-                if (!_active.TryGetValue(entity, out var view))
-                {
-                    view = _pool.Count > 0 ? _pool.Pop() : new EnemyAttackTelegraphView(transform, _material,
-                        GetFillMaterial(), _sortingLayer, _sortingOrder, _lineWidth, _arcSegments, _zPosition);
-                    _active.Add(entity, view);
-                }
+                if ((projectile || definition.AttackType == EnemyAttackType.TargetedArea) &&
+                    attack.Phase != EnemyAttackPhase.Windup) continue;
+                var colors = ResolveColors(definition.TelegraphColors, projectile);
+                Show(entity, attack, definition.HitShape, colors);
+            }
 
-                view.Show(attack, outline, fill);
+            using var impactEntities = _impactsQuery.ToEntityArray(Allocator.Temp);
+            using var impacts = _impactsQuery.ToComponentDataArray<EnemyAttackImpactEvent>(Allocator.Temp);
+            for (int i = 0; i < impactEntities.Length; i++)
+            {
+                var impact = impacts[i];
+                var attack = new EnemyAttackState
+                {
+                    Phase = EnemyAttackPhase.Active,
+                    TargetPosition = impact.Position,
+                    HitRadius = impact.Radius
+                };
+                Show(impactEntities[i], attack, EnemyAttackHitShape.Circle,
+                    ResolveColors(impact.TelegraphColors, false));
             }
             _expired.Clear();
             foreach (var pair in _active)
@@ -78,9 +87,23 @@ namespace ShamanSurvivor.Presentation
             }
         }
 
-        private EnemyAttackTelegraphPalette ResolveColors(in EnemyAttackDefinition definition, bool projectile)
+        private void Show(Entity entity, in EnemyAttackState attack, EnemyAttackHitShape shape,
+            EnemyAttackTelegraphPalette colors)
         {
-            var custom = definition.TelegraphColors.Value as EnemyAttackTelegraphConfig;
+            colors.GetColors(attack.Phase == EnemyAttackPhase.Active, out Color outline, out Color fill);
+            _visible.Add(entity);
+            if (!_active.TryGetValue(entity, out var view))
+            {
+                view = _pool.Count > 0 ? _pool.Pop() : new EnemyAttackTelegraphView(transform, _material,
+                    GetFillMaterial(), _sortingLayer, _sortingOrder, _lineWidth, _arcSegments, _zPosition);
+                _active.Add(entity, view);
+            }
+            view.Show(attack, shape, outline, fill);
+        }
+
+        private EnemyAttackTelegraphPalette ResolveColors(UnityObjectRef<ScriptableObject> reference, bool projectile)
+        {
+            var custom = reference.Value as EnemyAttackTelegraphConfig;
             if (custom != null) return custom.Colors;
             var fallback = projectile ? _projectileAttackColors : _directAttackColors;
             if (fallback != null) return fallback.Colors;
@@ -118,6 +141,7 @@ namespace ShamanSurvivor.Presentation
                 All = new[] { ComponentType.ReadOnly<EnemyTag>(), ComponentType.ReadOnly<EnemyAttackState>(), ComponentType.ReadOnly<EnemyAttackDefinition>() },
                 None = new[] { ComponentType.ReadOnly<Dead>() }
             });
+            _impactsQuery = current.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyAttackImpactEvent>());
             return true;
         }
 
@@ -133,9 +157,14 @@ namespace ShamanSurvivor.Presentation
             _active.Clear();
             _visible.Clear();
             _expired.Clear();
-            if (_world != null && _world.IsCreated) _query.Dispose();
+            if (_world != null && _world.IsCreated)
+            {
+                _query.Dispose();
+                _impactsQuery.Dispose();
+            }
             _world = null;
             _query = default;
+            _impactsQuery = default;
         }
 
         private void OnDestroy()
@@ -146,9 +175,13 @@ namespace ShamanSurvivor.Presentation
             while (_pool.Count > 0)
                 _pool.Pop().Dispose();
             if (_world != null && _world.IsCreated)
+            {
                 _query.Dispose();
+                _impactsQuery.Dispose();
+            }
             _world = null;
             _query = default;
+            _impactsQuery = default;
             if (_runtimeFillMaterial != null)
                 Destroy(_runtimeFillMaterial);
         }

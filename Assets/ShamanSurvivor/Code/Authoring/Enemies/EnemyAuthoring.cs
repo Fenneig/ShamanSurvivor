@@ -109,12 +109,15 @@ namespace ShamanSurvivor.Authoring
                     if (attack == null) continue;
                     DependsOn(attack);
                     bool isProjectile = attack.AttackType == EnemyAttackType.Projectile;
+                    bool isTargetedArea = attack.AttackType == EnemyAttackType.TargetedArea;
                     bool validGeometry = isProjectile
                         ? attack.ProjectilePrefab != null &&
                           math.isfinite(attack.ProjectileSpeed) && attack.ProjectileSpeed > 0f &&
                           math.isfinite(attack.ProjectileRange) && attack.ProjectileRange > 0.001f &&
                           math.isfinite(attack.ProjectileHitRadius) && attack.ProjectileHitRadius > 0f
-                        : (attack.AttackType == EnemyAttackType.Dash || attack.AttackType == EnemyAttackType.LineStrike) &&
+                        : isTargetedArea
+                            ? math.isfinite(attack.Radius) && attack.Radius > 0f
+                            : (attack.AttackType == EnemyAttackType.Dash || attack.AttackType == EnemyAttackType.LineStrike) &&
                           attack.HitShape == EnemyAttackHitShape.Capsule &&
                           attack.HitSize.x > 0f && attack.HitSize.y > 0f;
                     if (!validGeometry || attack.MaxRange < math.max(0f, attack.MinRange))
@@ -124,6 +127,8 @@ namespace ShamanSurvivor.Authoring
                     }
                     if (isProjectile)
                         DependsOn(attack.ProjectilePrefab);
+                    if (isTargetedArea && attack.AttackVFX != null)
+                        DependsOn(attack.AttackVFX);
                     if (attack.TelegraphColors != null)
                         DependsOn(attack.TelegraphColors);
                     attacks.Add(new EnemyAttackDefinition
@@ -136,7 +141,7 @@ namespace ShamanSurvivor.Authoring
                         ActiveDuration = math.max(0.01f, attack.ActiveDuration),
                         RecoveryDuration = math.max(0f, attack.RecoveryDuration),
                         Cooldown = math.max(0f, attack.Cooldown),
-                        HitShape = isProjectile ? EnemyAttackHitShape.Capsule : attack.HitShape,
+                        HitShape = isTargetedArea ? EnemyAttackHitShape.Circle : isProjectile ? EnemyAttackHitShape.Capsule : attack.HitShape,
                         HitSize = new float2(attack.HitSize.x, attack.HitSize.y),
                         TelegraphFillMode = attack.TelegraphFillMode,
                         TelegraphColors = (ScriptableObject)attack.TelegraphColors,
@@ -146,6 +151,8 @@ namespace ShamanSurvivor.Authoring
                         ProjectileRange = isProjectile ? attack.ProjectileRange : 0f,
                         ProjectileHitRadius = isProjectile ? attack.ProjectileHitRadius : 0f,
                         ProjectilePrefab = isProjectile ? attack.ProjectilePrefab : null,
+                        Radius = isTargetedArea ? attack.Radius : 0f,
+                        AttackVFX = isTargetedArea ? attack.AttackVFX : null,
                         NextReadyTime = 0d
                     });
                 }

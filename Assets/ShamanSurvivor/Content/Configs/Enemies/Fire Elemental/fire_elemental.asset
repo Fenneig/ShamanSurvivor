@@ -21,11 +21,13 @@ MonoBehaviour:
   PersonalSpace: 0.05
   SeparationStrength: 8
   ExperienceReward: 1
+  IsFinalBoss: 0
   IsElite: 0
   EvolutionSpiritCollectRadius: 0.65
   CombatArchetype: 0
-  PreferredAttackDistance: 6
-  Attacks: []
+  PreferredAttackDistance: 5
+  Attacks:
+  - {fileID: 11400000, guid: 46bd3cd8140c09c468ac60781046efe7, type: 2}
   DREnabled: 1
   InstantDRGain: 0.4
   ContinuousDRGainPerSecond: 0.5

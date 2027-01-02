@@ -20,22 +20,30 @@ namespace ShamanSurvivor.Configs
         [Min(0f)] public float RecoveryDuration = 0.7f;
         [Min(0f)] public float Cooldown = 3f;
         [Header("Hit area")]
-        [HideIf("AttackType", EnemyAttackType.Projectile)]
+        [ShowIf(nameof(UsesLinearHitArea))]
         public EnemyAttackHitShape HitShape = EnemyAttackHitShape.Capsule;
         [Tooltip("X: dash travel distance or line strike length. Y: full capsule width (diameter).")]
-        [HideIf("AttackType", EnemyAttackType.Projectile)]
+        [ShowIf(nameof(UsesLinearHitArea))]
         public Vector2 HitSize = new Vector2(6f, 1.2f);
         [Tooltip("How the telegraph fill grows during windup. Dash attacks usually use From Attacker. Stationary area attacks can use From Center.")]
+        [HideIf(nameof(AttackType), EnemyAttackType.TargetedArea)]
         public EnemyAttackTelegraphFillMode TelegraphFillMode = EnemyAttackTelegraphFillMode.FromAttacker;
+        [Header("Targeted area")]
+        [ShowIf(nameof(AttackType), EnemyAttackType.TargetedArea)]
+        [Min(0.01f)] public float Radius = 2f;
+        [ShowIf(nameof(AttackType), EnemyAttackType.TargetedArea)]
+        public GameObject AttackVFX;
         [Header("Telegraph colors")]
         public EnemyAttackTelegraphConfig TelegraphColors;
         [Header("Projectile")]
-        [Min(0.01f)] public float ProjectileSpeed = 10f;
-        [Min(0.01f)] public float ProjectileRange = 12f;
-        [Min(0.01f)] public float ProjectileHitRadius = 0.2f;
-        public GameObject ProjectilePrefab;
+        [Min(0.01f)] [ShowIf(nameof(AttackType), EnemyAttackType.Projectile )] public float ProjectileSpeed = 10f;
+        [Min(0.01f)] [ShowIf(nameof(AttackType), EnemyAttackType.Projectile )] public float ProjectileRange = 12f;
+        [Min(0.01f)] [ShowIf(nameof(AttackType), EnemyAttackType.Projectile )] public float ProjectileHitRadius = 0.2f;
+        [ShowIf(nameof(AttackType), EnemyAttackType.Projectile )] public GameObject ProjectilePrefab;
         [Header("Attack selection and control")]
         [Min(0f)] public float Weight = 1f;
         public bool Interruptible = true;
+
+        private bool UsesLinearHitArea => AttackType == EnemyAttackType.Dash || AttackType == EnemyAttackType.LineStrike;
     }
 }

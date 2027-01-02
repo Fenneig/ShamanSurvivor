@@ -112,7 +112,7 @@ namespace ShamanSurvivor.Runtime
                 if (!EnemyAttackSelectionUtility.TrySelect(definitions, position, playerPosition,
                     math.max(0f, body.ValueRO.Value), now, arena, walls, ref _random,
                     out int index, out float2 direction, out float pathLength)) continue;
-                EnemyAttackLifecycleUtility.Start(ref current, definitions[index], index, position, direction, pathLength);
+                EnemyAttackLifecycleUtility.Start(ref current, definitions[index], index, position, direction, pathLength, playerPosition);
                 if (!isBoss) occupied++;
             }
         }

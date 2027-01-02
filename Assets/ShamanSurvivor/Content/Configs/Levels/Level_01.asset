@@ -24,7 +24,7 @@ MonoBehaviour:
   Phases:
   - Duration: 15
     EnemyPool:
-    - EnemyPrefab: {fileID: 8689706146014545016, guid: b839ad73df3f50045a91b04d42a80d56, type: 3}
+    - EnemyPrefab: {fileID: 8689706146014545016, guid: 8178d2b49b158694da2edcbf27899acc, type: 3}
       SpawnWeight: 1
     SpawnInterval: 0.5
     SpawnCount: 3

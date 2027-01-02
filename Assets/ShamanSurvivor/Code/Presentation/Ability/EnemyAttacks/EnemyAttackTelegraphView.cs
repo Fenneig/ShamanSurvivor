@@ -106,13 +106,17 @@ namespace ShamanSurvivor.Presentation
             Hide();
         }
 
-        public void Show(in EnemyAttackState attack, Color outlineColor, Color fillColor)
+        public void Show(in EnemyAttackState attack, EnemyAttackHitShape shape, Color outlineColor, Color fillColor)
         {
             Vector2 fullStart = new Vector2(attack.Start.x, attack.Start.y);
             Vector2 direction = new Vector2(attack.Direction.x, attack.Direction.y);
             Vector2 fullEnd = fullStart + direction * attack.PathLength;
             Vector2 outlineStart = fullStart;
-            if (attack.Phase == EnemyAttackPhase.Active)
+            if (shape == EnemyAttackHitShape.Circle)
+            {
+                outlineStart = fullEnd = new Vector2(attack.TargetPosition.x, attack.TargetPosition.y);
+            }
+            else if (attack.Phase == EnemyAttackPhase.Active)
                 outlineStart += direction * attack.Travelled;
 
             BuildOutline(outlineStart, fullEnd, attack.HitRadius, outlineColor);
@@ -125,7 +129,7 @@ namespace ShamanSurvivor.Presentation
                 return;
             }
 
-            BuildFill(in attack, progress, fillColor);
+            BuildFill(in attack, shape, progress, fillColor);
         }
 
         public void Hide()
@@ -173,7 +177,7 @@ namespace ShamanSurvivor.Presentation
             if (_fillRenderer != null) Object.Destroy(_fillRenderer.gameObject);
         }
 
-        private void BuildFill(in EnemyAttackState attack, float progress, Color fillColor)
+        private void BuildFill(in EnemyAttackState attack, EnemyAttackHitShape shape, float progress, Color fillColor)
         {
             Vector2 start = new Vector2(attack.Start.x, attack.Start.y);
             Vector2 direction = new Vector2(attack.Direction.x, attack.Direction.y);
@@ -184,8 +188,14 @@ namespace ShamanSurvivor.Presentation
             Vector2 fillStart;
             Vector2 fillEnd;
             float outlineLength = Vector2.Distance(start, end);
+            float radius = attack.HitRadius;
 
-            if (attack.Phase == EnemyAttackPhase.Active)
+            if (shape == EnemyAttackHitShape.Circle)
+            {
+                fillStart = fillEnd = new Vector2(attack.TargetPosition.x, attack.TargetPosition.y);
+                radius *= progress;
+            }
+            else if (attack.Phase == EnemyAttackPhase.Active)
             {
                 fillStart = start;
                 fillEnd = end;
@@ -211,7 +221,7 @@ namespace ShamanSurvivor.Presentation
                 }
             }
 
-            BuildCapsuleBoundary(fillStart, fillEnd, attack.HitRadius, _boundaryPoints);
+            BuildCapsuleBoundary(fillStart, fillEnd, radius, _boundaryPoints);
 
             Vector2 centerPoint = 0.5f * (fillStart + fillEnd);
             Transform fillTransform = _fillRenderer.transform;

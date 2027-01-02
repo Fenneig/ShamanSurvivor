@@ -28,6 +28,8 @@ namespace ShamanSurvivor.Runtime
         public float ProjectileRange;
         public float ProjectileHitRadius;
         public UnityObjectRef<GameObject> ProjectilePrefab;
+        public float Radius;
+        public UnityObjectRef<GameObject> AttackVFX;
         public double NextReadyTime;
     }
 
@@ -38,6 +40,7 @@ namespace ShamanSurvivor.Runtime
         public float Remaining;
         public float WindupDuration;
         public float2 Start;
+        public float2 TargetPosition;
         public float2 Direction;
         public float PathLength;
         public float Travelled;

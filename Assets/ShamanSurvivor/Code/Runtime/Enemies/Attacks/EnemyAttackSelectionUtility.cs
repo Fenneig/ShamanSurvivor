@@ -24,18 +24,30 @@ namespace ShamanSurvivor.Runtime
             {
                 var definition = attacks[i];
                 if (!math.isfinite(definition.Weight) || definition.Weight <= 0f ||
-                    definition.NextReadyTime > now || distance < definition.MinRange || distance > definition.MaxRange ||
-                    definition.HitShape != EnemyAttackHitShape.Capsule ||
-                    (definition.AttackType != EnemyAttackType.Dash && definition.AttackType != EnemyAttackType.LineStrike &&
-                     definition.AttackType != EnemyAttackType.Projectile))
+                    definition.NextReadyTime > now || distance < definition.MinRange || distance > definition.MaxRange)
                     continue;
-                if (distance <= MinTravel && definition.AttackType == EnemyAttackType.Dash)
-                    continue;
-                float length = definition.AttackType == EnemyAttackType.Projectile
-                    ? definition.ProjectileRange
-                    : EnemyDashUtility.ClipDistance(position, direction, definition.HitSize.x,
-                        bodyRadius, arena, walls);
-                if (length <= MinTravel) continue;
+                float length;
+                if (definition.AttackType == EnemyAttackType.TargetedArea)
+                {
+                    if (definition.HitShape != EnemyAttackHitShape.Circle ||
+                        !math.isfinite(definition.Radius) || definition.Radius <= 0f)
+                        continue;
+                    length = 0f;
+                }
+                else
+                {
+                    if (definition.HitShape != EnemyAttackHitShape.Capsule ||
+                        (definition.AttackType != EnemyAttackType.Dash && definition.AttackType != EnemyAttackType.LineStrike &&
+                         definition.AttackType != EnemyAttackType.Projectile))
+                        continue;
+                    if (distance <= MinTravel && definition.AttackType == EnemyAttackType.Dash)
+                        continue;
+                    length = definition.AttackType == EnemyAttackType.Projectile
+                        ? definition.ProjectileRange
+                        : EnemyDashUtility.ClipDistance(position, direction, definition.HitSize.x,
+                            bodyRadius, arena, walls);
+                    if (length <= MinTravel) continue;
+                }
                 total += definition.Weight;
                 if (index < 0 || random.NextFloat() * total < definition.Weight)
                 {
