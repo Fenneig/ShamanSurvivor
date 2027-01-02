@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using ShamanSurvivor.Configs;
 using ShamanSurvivor.Runtime;
+using ShamanSurvivor.Shared;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -17,11 +19,9 @@ namespace ShamanSurvivor.Presentation
         [SerializeField] private float _zPosition = -0.1f;
         [SerializeField, Min(0.001f)] private float _lineWidth = 0.06f;
         [SerializeField, Range(4, 32)] private int _arcSegments = 12;
-        [Header("Colors")]
-        [SerializeField] private Color _windupOutlineColor = new Color(1f, 1f, 1f, 0.95f);
-        [SerializeField] private Color _windupFillColor = new Color(1f, 0.35f, 0.1f, 0.28f);
-        [SerializeField] private Color _activeOutlineColor = new Color(1f, 0.3f, 0.3f, 0.95f);
-        [SerializeField] private Color _activeFillColor = new Color(1f, 0.08f, 0.08f, 0.45f);
+        [Header("Color schemes")]
+        [SerializeField] private EnemyAttackTelegraphConfig _directAttackColors;
+        [SerializeField] private EnemyAttackTelegraphConfig _projectileAttackColors;
 
         private readonly Dictionary<Entity, EnemyAttackTelegraphView> _active = new();
         private readonly Stack<EnemyAttackTelegraphView> _pool = new();
@@ -49,6 +49,13 @@ namespace ShamanSurvivor.Presentation
                 if (attack.Phase != EnemyAttackPhase.Windup && attack.Phase != EnemyAttackPhase.Active) continue;
                 if (attack.PathLength <= 0f || attack.HitRadius <= 0f) continue;
                 Entity entity = entities[i];
+                var definitions = _world.EntityManager.GetBuffer<EnemyAttackDefinition>(entity, true);
+                if (attack.Index < 0 || attack.Index >= definitions.Length) continue;
+                var definition = definitions[attack.Index];
+                bool projectile = definition.AttackType == EnemyAttackType.Projectile;
+                if (projectile && attack.Phase != EnemyAttackPhase.Windup) continue;
+                var colors = ResolveColors(definition, projectile);
+                colors.GetColors(attack.Phase == EnemyAttackPhase.Active, out Color outline, out Color fill);
                 _visible.Add(entity);
                 if (!_active.TryGetValue(entity, out var view))
                 {
@@ -57,8 +64,6 @@ namespace ShamanSurvivor.Presentation
                     _active.Add(entity, view);
                 }
 
-                Color outline = attack.Phase == EnemyAttackPhase.Windup ? _windupOutlineColor : _activeOutlineColor;
-                Color fill = attack.Phase == EnemyAttackPhase.Windup ? _windupFillColor : _activeFillColor;
                 view.Show(attack, outline, fill);
             }
             _expired.Clear();
@@ -71,6 +76,15 @@ namespace ShamanSurvivor.Presentation
                 _pool.Push(view);
                 _active.Remove(entity);
             }
+        }
+
+        private EnemyAttackTelegraphPalette ResolveColors(in EnemyAttackDefinition definition, bool projectile)
+        {
+            var custom = definition.TelegraphColors.Value as EnemyAttackTelegraphConfig;
+            if (custom != null) return custom.Colors;
+            var fallback = projectile ? _projectileAttackColors : _directAttackColors;
+            if (fallback != null) return fallback.Colors;
+            return projectile ? EnemyAttackTelegraphPalette.Projectile : EnemyAttackTelegraphPalette.Direct;
         }
 
         private Material GetFillMaterial()
@@ -101,7 +115,7 @@ namespace ShamanSurvivor.Presentation
             _world = current;
             _query = current.EntityManager.CreateEntityQuery(new EntityQueryDesc
             {
-                All = new[] { ComponentType.ReadOnly<EnemyTag>(), ComponentType.ReadOnly<EnemyAttackState>() },
+                All = new[] { ComponentType.ReadOnly<EnemyTag>(), ComponentType.ReadOnly<EnemyAttackState>(), ComponentType.ReadOnly<EnemyAttackDefinition>() },
                 None = new[] { ComponentType.ReadOnly<Dead>() }
             });
             return true;
@@ -126,6 +140,15 @@ namespace ShamanSurvivor.Presentation
 
         private void OnDestroy()
         {
+            foreach (var view in _active.Values)
+                view.Dispose();
+            _active.Clear();
+            while (_pool.Count > 0)
+                _pool.Pop().Dispose();
+            if (_world != null && _world.IsCreated)
+                _query.Dispose();
+            _world = null;
+            _query = default;
             if (_runtimeFillMaterial != null)
                 Destroy(_runtimeFillMaterial);
         }

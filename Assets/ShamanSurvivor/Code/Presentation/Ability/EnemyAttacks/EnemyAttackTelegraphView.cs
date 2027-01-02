@@ -9,7 +9,12 @@ namespace ShamanSurvivor.Presentation
     {
         private const float MinRenderableLength = 0.0001f;
 
-        private readonly LineRenderer _line;
+        private readonly MeshRenderer _outlineRenderer;
+        private readonly Mesh _outlineMesh;
+        private readonly Vector3[] _outlineVertices;
+        private readonly Color32[] _outlineColors;
+        private readonly Vector3[] _innerPoints;
+        private readonly float _halfLineWidth;
         private readonly MeshFilter _fillFilter;
         private readonly MeshRenderer _fillRenderer;
         private readonly Mesh _fillMesh;
@@ -27,22 +32,48 @@ namespace ShamanSurvivor.Presentation
             _arcSegments = Mathf.Max(4, arcSegments);
             _z = z;
 
+            _halfLineWidth = Mathf.Max(0.001f, lineWidth) * 0.5f;
+            int boundaryCount = 2 * (_arcSegments + 1);
+            _outlinePoints = new Vector3[boundaryCount];
+            _innerPoints = new Vector3[boundaryCount];
+            _outlineVertices = new Vector3[boundaryCount * 2];
+            _outlineColors = new Color32[_outlineVertices.Length];
+            var outlineTriangles = new int[boundaryCount * 6];
+            var outlineNormals = new Vector3[_outlineVertices.Length];
+            var outlineUV = new Vector2[_outlineVertices.Length];
+            for (int i = 0; i < boundaryCount; i++)
+            {
+                int next = (i + 1) % boundaryCount;
+                int index = i * 6;
+                outlineTriangles[index] = i;
+                outlineTriangles[index + 1] = i + boundaryCount;
+                outlineTriangles[index + 2] = next;
+                outlineTriangles[index + 3] = next;
+                outlineTriangles[index + 4] = i + boundaryCount;
+                outlineTriangles[index + 5] = next + boundaryCount;
+                outlineNormals[i] = Vector3.back;
+                outlineNormals[i + boundaryCount] = Vector3.back;
+                outlineUV[i] = new Vector2(0.5f, 0.5f);
+                outlineUV[i + boundaryCount] = new Vector2(0.5f, 0.5f);
+            }
+
             var outlineObject = new GameObject("Enemy attack telegraph outline");
             outlineObject.transform.SetParent(parent, false);
-            _line = outlineObject.AddComponent<LineRenderer>();
-            _line.sharedMaterial = outlineMaterial;
-            _line.useWorldSpace = true;
-            _line.loop = true;
-            _line.alignment = LineAlignment.View;
-            _line.startWidth = lineWidth;
-            _line.endWidth = lineWidth;
-            _line.sortingLayerName = sortingLayer;
-            _line.sortingOrder = sortingOrder;
-            _line.shadowCastingMode = ShadowCastingMode.Off;
-            _line.receiveShadows = false;
-            _line.numCornerVertices = 2;
-            _outlinePoints = new Vector3[2 * (_arcSegments + 1)];
-            _line.positionCount = _outlinePoints.Length;
+            var outlineFilter = outlineObject.AddComponent<MeshFilter>();
+            _outlineRenderer = outlineObject.AddComponent<MeshRenderer>();
+            _outlineRenderer.sharedMaterial = outlineMaterial;
+            _outlineRenderer.sortingLayerName = sortingLayer;
+            _outlineRenderer.sortingOrder = sortingOrder;
+            _outlineRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            _outlineRenderer.receiveShadows = false;
+            _outlineMesh = new Mesh { name = "Enemy attack telegraph outline mesh" };
+            _outlineMesh.MarkDynamic();
+            _outlineMesh.vertices = _outlineVertices;
+            _outlineMesh.triangles = outlineTriangles;
+            _outlineMesh.normals = outlineNormals;
+            _outlineMesh.uv = outlineUV;
+            _outlineMesh.colors32 = _outlineColors;
+            outlineFilter.sharedMesh = _outlineMesh;
 
             var fillObject = new GameObject("Enemy attack telegraph fill");
             fillObject.transform.SetParent(parent, false);
@@ -58,7 +89,6 @@ namespace ShamanSurvivor.Presentation
             _fillMesh.MarkDynamic();
             _fillFilter.sharedMesh = _fillMesh;
 
-            int boundaryCount = 2 * (_arcSegments + 1);
             _boundaryPoints = new Vector3[boundaryCount];
             _meshVertices = new Vector3[boundaryCount + 1];
             _meshTriangles = new int[boundaryCount * 3];
@@ -85,11 +115,8 @@ namespace ShamanSurvivor.Presentation
             if (attack.Phase == EnemyAttackPhase.Active)
                 outlineStart += direction * attack.Travelled;
 
-            BuildOutline(outlineStart, fullEnd, attack.HitRadius);
-            _line.startColor = outlineColor;
-            _line.endColor = outlineColor;
-            _line.SetPositions(_outlinePoints);
-            _line.gameObject.SetActive(true);
+            BuildOutline(outlineStart, fullEnd, attack.HitRadius, outlineColor);
+            _outlineRenderer.gameObject.SetActive(true);
 
             float progress = GetFillProgress(attack);
             if (progress <= 0f)
@@ -103,7 +130,7 @@ namespace ShamanSurvivor.Presentation
 
         public void Hide()
         {
-            _line.gameObject.SetActive(false);
+            _outlineRenderer.gameObject.SetActive(false);
             _fillRenderer.gameObject.SetActive(false);
         }
 
@@ -118,21 +145,32 @@ namespace ShamanSurvivor.Presentation
             return Mathf.Clamp01(1f - attack.Remaining / attack.WindupDuration);
         }
 
-        private void BuildOutline(Vector2 start, Vector2 end, float radius)
+        private void BuildOutline(Vector2 start, Vector2 end, float radius, Color color)
         {
-            Vector2 direction = (end - start).normalized;
-            if (direction.sqrMagnitude <= 0.000001f)
-                direction = Vector2.right;
-            Vector2 side = new Vector2(-direction.y, direction.x);
-            for (int i = 0; i <= _arcSegments; i++)
+            BuildCapsuleBoundary(start, end, radius + _halfLineWidth, _outlinePoints);
+            BuildCapsuleBoundary(start, end, Mathf.Max(0f, radius - _halfLineWidth), _innerPoints);
+            int count = _outlinePoints.Length;
+            Color32 tint = color;
+            Transform outlineTransform = _outlineRenderer.transform;
+            for (int i = 0; i < count; i++)
             {
-                float angle = -Mathf.PI * 0.5f + Mathf.PI * i / _arcSegments;
-                Vector2 offset = (direction * Mathf.Cos(angle) + side * Mathf.Sin(angle)) * radius;
-                Vector2 p = end + offset;
-                _outlinePoints[i] = new Vector3(p.x, p.y, _z);
-                p = start - offset;
-                _outlinePoints[_arcSegments + 1 + i] = new Vector3(p.x, p.y, _z);
+                _outlineVertices[i] = outlineTransform.InverseTransformPoint(_outlinePoints[i]);
+                _outlineVertices[i + count] = outlineTransform.InverseTransformPoint(_innerPoints[i]);
+                _outlineColors[i] = tint;
+                _outlineColors[i + count] = tint;
             }
+            _outlineMesh.vertices = _outlineVertices;
+            _outlineMesh.colors32 = _outlineColors;
+            _outlineMesh.RecalculateBounds();
+        }
+
+        public void Dispose()
+        {
+            if (_outlineMesh != null) Object.Destroy(_outlineMesh);
+            if (_fillMesh != null) Object.Destroy(_fillMesh);
+            if (_fillMaterialInstance != null) Object.Destroy(_fillMaterialInstance);
+            if (_outlineRenderer != null) Object.Destroy(_outlineRenderer.gameObject);
+            if (_fillRenderer != null) Object.Destroy(_fillRenderer.gameObject);
         }
 
         private void BuildFill(in EnemyAttackState attack, float progress, Color fillColor)
@@ -176,9 +214,10 @@ namespace ShamanSurvivor.Presentation
             BuildCapsuleBoundary(fillStart, fillEnd, attack.HitRadius, _boundaryPoints);
 
             Vector2 centerPoint = 0.5f * (fillStart + fillEnd);
-            _meshVertices[0] = new Vector3(centerPoint.x, centerPoint.y, _z);
+            Transform fillTransform = _fillRenderer.transform;
+            _meshVertices[0] = fillTransform.InverseTransformPoint(new Vector3(centerPoint.x, centerPoint.y, _z));
             for (int i = 0; i < _boundaryPoints.Length; i++)
-                _meshVertices[i + 1] = _boundaryPoints[i];
+                _meshVertices[i + 1] = fillTransform.InverseTransformPoint(_boundaryPoints[i]);
 
             _fillMesh.Clear(false);
             _fillMesh.vertices = _meshVertices;

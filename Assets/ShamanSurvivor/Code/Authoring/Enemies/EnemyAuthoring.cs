@@ -124,6 +124,8 @@ namespace ShamanSurvivor.Authoring
                     }
                     if (isProjectile)
                         DependsOn(attack.ProjectilePrefab);
+                    if (attack.TelegraphColors != null)
+                        DependsOn(attack.TelegraphColors);
                     attacks.Add(new EnemyAttackDefinition
                     {
                         AttackType = attack.AttackType,
@@ -137,6 +139,7 @@ namespace ShamanSurvivor.Authoring
                         HitShape = isProjectile ? EnemyAttackHitShape.Capsule : attack.HitShape,
                         HitSize = new float2(attack.HitSize.x, attack.HitSize.y),
                         TelegraphFillMode = attack.TelegraphFillMode,
+                        TelegraphColors = (ScriptableObject)attack.TelegraphColors,
                         Weight = math.max(0f, attack.Weight),
                         Interruptible = attack.Interruptible,
                         ProjectileSpeed = isProjectile ? attack.ProjectileSpeed : 0f,

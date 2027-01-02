@@ -12,11 +12,13 @@ namespace ShamanSurvivor.Presentation
     {
         [SerializeField] private float _zPosition = -0.15f;
         [SerializeField] private bool _showTails = true;
+        [SerializeField] private EnemyProjectileEffectMode _effectMode = EnemyProjectileEffectMode.Profile;
 
         private struct ActiveView
         {
             public ProjectileView Prefab;
             public ProjectileView View;
+            public EnemyProjectileAppearance Appearance;
         }
 
         private readonly Dictionary<GameObject, ProjectileView> _prefabs = new();
@@ -71,12 +73,16 @@ namespace ShamanSurvivor.Presentation
                 {
                     var pool = _pools[prefab];
                     var view = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, transform);
-                    active = new ActiveView { Prefab = prefab, View = view };
+                    active = new ActiveView { Prefab = prefab, View = view, Appearance = view.GetComponent<EnemyProjectileAppearance>() };
+                    if (active.Appearance != null) active.Appearance.Configure(_effectMode);
                     _active.Add(entity, active);
                     view.Show(position, angle, 1f);
                 }
-                active.View.SetTailEnabled(_showTails);
+                bool configured = active.Appearance != null && active.Appearance.Configure(_effectMode);
+                active.View.SetTailEnabled(!configured && _showTails);
                 active.View.Render(position, angle, 1f, dt);
+                if (configured)
+                    active.Appearance.RenderTrail(projectiles[i].Flight.Travelled, _showTails);
             }
         }
 
@@ -111,6 +117,7 @@ namespace ShamanSurvivor.Presentation
             foreach (var entity in _missing)
             {
                 var active = _active[entity];
+                if (active.Appearance != null) active.Appearance.HideTrail();
                 active.View.Hide();
                 _pools[active.Prefab].Push(active.View);
                 _active.Remove(entity);
@@ -131,6 +138,20 @@ namespace ShamanSurvivor.Presentation
         }
 
         private void OnDisable() => ReleaseWorld();
-        private void OnDestroy() => ReleaseWorld();
+        public void SetEffectMode(int mode)
+        {
+            if (mode >= 0 && mode <= (int)EnemyProjectileEffectMode.OutlineOnly)
+                _effectMode = (EnemyProjectileEffectMode)mode;
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseWorld();
+            foreach (var pool in _pools.Values)
+                foreach (var view in pool)
+                    if (view != null) Destroy(view.gameObject);
+            _pools.Clear();
+            _prefabs.Clear();
+        }
     }
 }

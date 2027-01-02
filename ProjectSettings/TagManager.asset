@@ -59,6 +59,9 @@ TagManager:
   - name: VFX_Above
     uniqueID: 860579681
     locked: 0
+  - name: EnemyProjectiles
+    uniqueID: 221970303
+    locked: 0
   - name: DamageNumbers
     uniqueID: 788944867
     locked: 0

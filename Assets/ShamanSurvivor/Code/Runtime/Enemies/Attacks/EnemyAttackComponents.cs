@@ -21,6 +21,7 @@ namespace ShamanSurvivor.Runtime
         public EnemyAttackHitShape HitShape;
         public float2 HitSize;
         public EnemyAttackTelegraphFillMode TelegraphFillMode;
+        public UnityObjectRef<ScriptableObject> TelegraphColors;
         public float Weight;
         public bool Interruptible;
         public float ProjectileSpeed;

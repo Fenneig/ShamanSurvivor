@@ -27,6 +27,8 @@ namespace ShamanSurvivor.Configs
         public Vector2 HitSize = new Vector2(6f, 1.2f);
         [Tooltip("How the telegraph fill grows during windup. Dash attacks usually use From Attacker. Stationary area attacks can use From Center.")]
         public EnemyAttackTelegraphFillMode TelegraphFillMode = EnemyAttackTelegraphFillMode.FromAttacker;
+        [Header("Telegraph colors")]
+        public EnemyAttackTelegraphConfig TelegraphColors;
         [Header("Projectile")]
         [Min(0.01f)] public float ProjectileSpeed = 10f;
         [Min(0.01f)] public float ProjectileRange = 12f;

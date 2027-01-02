@@ -21,7 +21,12 @@ MonoBehaviour:
   RecoveryDuration: 0.7
   Cooldown: 3
   HitShape: 0
-  HitSize: {x: 6, y: 1.2}
+  HitSize: {x: 6, y: 0.8}
   TelegraphFillMode: 0
+  TelegraphColors: {fileID: 0}
+  ProjectileSpeed: 10
+  ProjectileRange: 12
+  ProjectileHitRadius: 0.2
+  ProjectilePrefab: {fileID: 0}
   Weight: 5
   Interruptible: 1
